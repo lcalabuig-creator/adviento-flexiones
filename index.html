@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Adviento de Flexiones</title>
+<meta name="theme-color" content="#0c2a21">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flexiones">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: entrenador de gimnasio en Navidad, directo y con energía
+   IDEA: un calendario de Adviento de cartón: 24 puertas que se abren al cumplir
+   PICTURE: anillo gigante de 1.000 flexiones que se llena en rojo, con la puerta de hoy debajo
+   COLOUR and TYPE: verde abeto profundo, rojo Navidad, blanco nieve; Anton condensada + Barlow
+   LAYOUT: una columna móvil: anillo, tarjeta de hoy con botón grande, rejilla 4x6 de puertas */
+:root{color-scheme:dark;--bg:#0c2a21;--bg2:#113a2d;--ink:#f6f3ec;--mut:#a9c3b7;--red:#e3312b;--red2:#ff5a4a;--gold:#ffd166;--door:#16473a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left);
+ background:radial-gradient(120% 60% at 50% 0%,#1a5442 0%,var(--bg) 60%) fixed}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px}
+h1{font:400 34px/1.05 Anton,Impact,sans-serif;letter-spacing:.5px;margin:6px 0 2px;text-align:center}
+h1 span{color:var(--red2)}
+.sub{text-align:center;color:var(--mut);margin:0 0 10px;font-size:15px}
+.ring{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:8px auto 4px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.big{font:400 clamp(56px,18vw,84px)/1 Anton,Impact,sans-serif}
+.of{color:var(--mut);font-weight:600;font-size:15px}
+.left{margin-top:6px;font-weight:800;color:var(--gold);font-size:15px}
+#arc{transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stat{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 6px;text-align:center}
+.stat b{display:block;font:400 26px/1.1 Anton,Impact,sans-serif}
+.stat small{color:var(--mut);font-size:13px}
+.today{background:linear-gradient(160deg,var(--red) 0%,#b8201c 100%);border-radius:22px;padding:18px;text-align:center;box-shadow:0 14px 40px -12px rgba(227,49,43,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+.today .lbl{font-weight:800;font-size:14px;opacity:.9}
+.today .reps{font:400 72px/1 Anton,Impact,sans-serif;margin:4px 0}
+.today .reps small{font-size:28px;margin-left:4px}
+.msg{font-weight:600;font-size:16px;margin:2px 0 14px;text-wrap:balance}
+.btn{appearance:none;border:0;border-radius:16px;min-height:58px;width:100%;font:800 19px Barlow,sans-serif;cursor:pointer;background:var(--ink);color:#8d1712;box-shadow:0 6px 0 #c9c2b3;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c9c2b3}
+.btn.done{background:#0f3a2d;color:var(--gold);box-shadow:0 6px 0 #082219}
+.btn:focus-visible,.door:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h2{font:400 22px/1.1 Anton,Impact,sans-serif;margin:26px 0 10px;letter-spacing:.4px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.door{appearance:none;border:0;border-radius:14px;aspect-ratio:1/1.05;background:var(--door);color:var(--ink);cursor:pointer;position:relative;display:grid;place-content:center;text-align:center;padding:4px;font-family:Barlow,sans-serif;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+.door .n{font:400 26px/1 Anton,Impact,sans-serif}
+.door .r{font-size:13px;color:var(--mut);font-weight:600}
+.door.ok{background:linear-gradient(160deg,#ffe08a,#e9b43c);color:#4a2a00}
+.door.ok .r{color:#6b4500}
+.door.ok::after{content:"";position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.door.now{outline:3px solid var(--red2);outline-offset:2px;animation:pulse 1.8s infinite}
+.door.miss{background:#1f3a33;box-shadow:inset 0 0 0 2px rgba(255,90,74,.55)}
+.door.lock{opacity:.42;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);font-size:13px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
+.foot{color:var(--mut);font-size:13px;text-align:center;margin-top:20px}
+.sheet{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.card{background:var(--bg2);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));text-align:center}
+.card h3{font:400 28px/1.1 Anton,Impact,sans-serif;margin:0 0 4px}
+.card p{color:var(--mut);margin:0 0 16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.ghost:active{box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:6}
+@keyframes pulse{50%{outline-color:rgba(255,90,74,.25)}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.door.now{animation:none}#arc{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="fx"></canvas>
+<main>
+  <h1>ADVIENTO DE <span>FLEXIONES</span></h1>
+  <p class="sub">1 – 24 de diciembre · 1.000 flexiones</p>
+
+  <div class="ring" aria-label="Progreso">
+    <svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="16"/>
+      <circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"/>
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b57"/><stop offset="1" stop-color="#d81f1a"/></linearGradient></defs>
+    </svg>
+    <div class="c">
+      <div class="big" id="done">0</div>
+      <div class="of">de 1.000 flexiones</div>
+      <div class="left" id="left">Faltan 1.000</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sDays">0/24</b><small>días hechos</small></div>
+    <div class="stat"><b id="sStreak">0</b><small>racha</small></div>
+    <div class="stat"><b id="sPct">0%</b><small>completado</small></div>
+  </div>
+
+  <section class="today" id="today"></section>
+
+  <h2>TU CALENDARIO</h2>
+  <div class="grid" id="grid"></div>
+  <div class="legend">
+    <span><i style="background:linear-gradient(160deg,#ffe08a,#e9b43c)"></i>Hecho</span>
+    <span><i style="background:#1f3a33;box-shadow:inset 0 0 0 2px rgba(255,90,74,.7)"></i>Pendiente de días anteriores</span>
+    <span><i style="background:var(--door);opacity:.5"></i>Aún no toca</span>
+  </div>
+  <p class="foot" id="sync">Tu progreso se guarda en este móvil.</p>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3 id="shT"></h3><p id="shP"></p>
+    <div class="row"><button class="btn ghost" id="shNo">Cancelar</button><button class="btn" id="shYes">Sí</button></div>
+  </div>
+</div>
+
+<script>
+{
+const REPS=[20,50,10,30,60,20,40,20,70,30,20,60,20,80,30,40,20,60,30,100,30,60,20,80];
+const TOTAL=REPS.reduce((a,b)=>a+b,0);
+const KEY='adviento-flexiones-2026';
+const C=540.35;
+let done=new Set();
+let db=null,ref=null,saving=false;
+
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))v.forEach(d=>{if(d>=1&&d<=24)done.add(d)})}catch(e){}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}}
+
+const now=new Date();
+const YEAR=2026;
+const inDec=now.getFullYear()===YEAR&&now.getMonth()===11;
+const TODAY=inDec?Math.min(now.getDate(),25):(now<new Date(YEAR,11,1)?0:25);
+
+const fmt=n=>n.toLocaleString('es-ES');
+const sumDone=()=>[...done].reduce((a,d)=>a+REPS[d-1],0);
+
+function streak(){
+  let s=0,d=Math.min(TODAY,24);
+  if(d>=1&&!done.has(d))d--;
+  while(d>=1&&done.has(d)){s++;d--}
+  return s;
+}
+
+function message(pct,isDone,reps){
+  if(TODAY===0)return 'Calienta motores: el 1 de diciembre empieza el reto.';
+  if(TODAY>24)return pct>=1?'Reto completado. 1.000 flexiones. Eres una máquina.':'El reto ha terminado, pero aún puedes marcar los días que te faltan.';
+  if(isDone){
+    if(pct>=1)return '¡1.000 FLEXIONES! Reto completado. Feliz Navidad, campeón.';
+    if(pct>=.75)return 'Ya ves la meta. Mañana, otra puerta más.';
+    if(pct>=.5)return 'Pasado el ecuador. Esto ya no lo para nadie.';
+    if(pct>=.25)return 'Hecho. Cada puerta abierta es pecho y brazos ganados.';
+    return 'Hecho. Así se empieza: un día cada vez.';
+  }
+  if(reps>=80)return 'Día duro. Divídelo en series de 20 y a por ello.';
+  if(reps>=50)return 'Hoy toca apretar. Series de 10–15 con descanso corto.';
+  if(reps<=20)return 'Día ligero: termínalo en dos minutos y márcalo.';
+  return 'Tú puedes. Hazlas bien, pecho al suelo.';
+}
+
+function renderToday(){
+  const el=document.getElementById('today');
+  const pct=sumDone()/TOTAL;
+  if(TODAY<1||TODAY>24){
+    el.innerHTML=`<div class="lbl">${TODAY<1?'Empieza el 1 de diciembre':'Reto de Adviento'}</div><div class="reps">${fmt(sumDone())}<small>hechas</small></div><p class="msg">${message(pct,false,0)}</p>`;
+    return;
+  }
+  const r=REPS[TODAY-1],ok=done.has(TODAY);
+  el.innerHTML=`<div class="lbl">HOY · ${TODAY} DE DICIEMBRE</div>
+  <div class="reps">${r}<small>flexiones</small></div>
+  <p class="msg">${message(pct,ok,r)}</p>
+  <button class="btn ${ok?'done':''}" id="go">${ok?'✓ Hecho hoy':'¡Hechas! Marcar día '+TODAY}</button>`;
+  document.getElementById('go').onclick=()=>{ok?ask(TODAY):toggle(TODAY,true)};
+}
+
+function renderGrid(){
+  const g=document.getElementById('grid');
+  g.innerHTML=REPS.map((r,i)=>{
+    const d=i+1,ok=done.has(d),lock=d>TODAY,miss=!ok&&d<TODAY;
+    const cls=['door',ok?'ok':'',d===TODAY&&!ok?'now':'',miss?'miss':'',lock?'lock':''].join(' ');
+    return `<button class="${cls}" data-d="${d}" ${lock?'aria-disabled="true"':''} aria-label="Día ${d}, ${r} flexiones${ok?', hecho':''}"><span class="n">${d}</span><span class="r">${r} reps</span></button>`;
+  }).join('');
+}
+
+function render(){
+  const s=sumDone(),pct=s/TOTAL;
+  document.getElementById('done').textContent=fmt(s);
+  document.getElementById('left').textContent=s>=TOTAL?'¡Reto completado!':'Faltan '+fmt(TOTAL-s);
+  document.getElementById('arc').style.strokeDashoffset=C*(1-pct);
+  document.getElementById('sDays').textContent=done.size+'/24';
+  document.getElementById('sStreak').textContent=streak();
+  document.getElementById('sPct').textContent=Math.round(pct*100)+'%';
+  renderToday();renderGrid();
+}
+
+let pending=null;
+const sheet=document.getElementById('sheet');
+function ask(d){
+  pending=d;
+  const ok=done.has(d);
+  document.getElementById('shT').textContent=ok?'¿Desmarcar el día '+d+'?':'¿Marcar el día '+d+'?';
+  document.getElementById('shP').textContent=ok?'Se restarán '+REPS[d-1]+' flexiones del total.':'Confirmas que hiciste las '+REPS[d-1]+' flexiones del día '+d+'.';
+  document.getElementById('shYes').textContent=ok?'Desmarcar':'¡Hechas!';
+  sheet.classList.add('on');
+}
+document.getElementById('shNo').onclick=()=>sheet.classList.remove('on');
+sheet.onclick=e=>{if(e.target===sheet)sheet.classList.remove('on')};
+document.getElementById('shYes').onclick=()=>{sheet.classList.remove('on');if(pending)toggle(pending,!done.has(pending))};
+
+document.getElementById('grid').onclick=e=>{
+  const b=e.target.closest('.door');if(!b)return;
+  const d=+b.dataset.d;if(d>TODAY)return;
+  if(d===TODAY&&!done.has(d))toggle(d,true);else ask(d);
+};
+
+function toggle(d,on){
+  if(on)done.add(d);else done.delete(d);
+  saveLocal();render();save();
+  if(on){burst(sumDone()>=TOTAL?260:110);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
+}
+
+/* confeti */
+const fx=document.getElementById('fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(c){c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio}
+function burst(n){
+  if(reduce)return;size(fx);
+  const cols=['#e3312b','#ffd166','#f6f3ec','#2fbf71','#ff6b57'];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:Math.random()*7+4,c:cols[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.4,l:110+Math.random()*40});
+  if(!fxOn){fxOn=true;requestAnimationFrame(tick)}
+}
+function tick(){
+  const k=devicePixelRatio;fc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.l-->0);
+  for(const p of parts){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;fc.save();fc.translate(p.x*k,p.y*k);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.s*k/2,-p.s*k/4,p.s*k,p.s*k/2);fc.restore()}
+  if(parts.length)requestAnimationFrame(tick);else{fxOn=false;fc.clearRect(0,0,fx.width,fx.height)}
+}
+
+/* nieve */
+const sn=document.getElementById('snow'),sc=sn.getContext('2d');let flakes=[];
+function snowInit(){size(sn);flakes=Array.from({length:60},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.6,v:Math.random()*.6+.25,w:Math.random()*6.28}))}
+function snow(){
+  const k=devicePixelRatio;sc.clearRect(0,0,sn.width,sn.height);sc.fillStyle='rgba(255,255,255,.75)';
+  for(const f of flakes){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.3;if(f.y>innerHeight+4){f.y=-4;f.x=Math.random()*innerWidth}sc.beginPath();sc.arc(f.x*k,f.y*k,f.r*k,0,6.283);sc.fill()}
+  requestAnimationFrame(snow);
+}
+if(!reduce){snowInit();snow();addEventListener('resize',snowInit)}
+
+/* PWA: funciona sin conexión */
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!standalone)document.getElementById('sync').textContent='Consejo: en Safari pulsa Compartir → «Añadir a pantalla de inicio».';
+const startDay=new Date().getDate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().getDate()!==startDay)location.reload()});
+load();render();
+}
+</script>
+</body>
+</html>
