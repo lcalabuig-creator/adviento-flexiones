@@ -23,7 +23,7 @@
 :root{color-scheme:dark;--bg:#0c2a21;--bg2:#113a2d;--ink:#f6f3ec;--mut:#a9c3b7;--red:#e3312b;--red2:#ff5a4a;--gold:#ffd166;--door:#16473a}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left);
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;
  background:radial-gradient(120% 60% at 50% 0%,#1a5442 0%,var(--bg) 60%) fixed}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px}
@@ -144,6 +144,28 @@ h2{font:400 22px/1.1 Anton,Impact,sans-serif;margin:26px 0 10px;letter-spacing:.
 .bubble::after{content:"";position:absolute;top:-10px;left:43px;border:5px solid transparent;border-bottom:10px solid #fff}
 .panel .btn{background:#e3312b;color:#fff;box-shadow:0 6px 0 #000;font-family:Bangers,Anton,sans-serif;font-size:24px;letter-spacing:1px}
 @keyframes zoom{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+html,body{height:100%}
+body{overflow:hidden}
+.tabs{position:fixed;z-index:4;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;display:grid;grid-template-columns:1fr 1fr;max-width:520px;margin:0 auto;background:linear-gradient(var(--bg) 70%,transparent)}
+.tabs button{appearance:none;border:0;background:none;color:var(--mut);font:800 16px Barlow,sans-serif;min-height:44px;cursor:pointer}
+.tabs button.on{color:var(--ink)}
+.tabs button span{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:99px;background:var(--red);color:#fff;font-size:13px}
+.tabs i{position:absolute;left:16px;bottom:6px;height:3px;width:calc(50% - 16px);border-radius:3px;background:var(--red2);transition:transform .1s linear}
+.pager{position:fixed;inset:0;z-index:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.pager::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;-webkit-overflow-scrolling:touch;max-width:none;padding:calc(env(safe-area-inset-top) + 64px) max(16px,calc((100% - 488px)/2)) calc(env(safe-area-inset-bottom) + 28px)}
+.teaser{appearance:none;width:100%;margin:18px 0 0;border:3px solid #000;border-radius:16px;background:#ffe14d;color:#111;box-shadow:5px 5px 0 #000;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-align:left;padding:10px 14px 10px 10px;cursor:pointer;font-family:Barlow,sans-serif}
+.teaser .tf{width:64px;height:64px;border:3px solid #000;border-radius:10px;overflow:hidden;background:#3a7bd5}
+.teaser .tf img{width:100%;height:100%;object-fit:cover;object-position:top}
+.teaser .tf.lk img{filter:blur(5px) grayscale(1) brightness(.5);transform:scale(1.2)}
+.teaser b{display:block;font:400 22px/1 Bangers,Anton,sans-serif;letter-spacing:.6px}
+.teaser small{display:block;font-weight:700;font-size:14px;color:#333;margin-top:3px}
+.teaser .ar{font:400 34px/1 Anton,sans-serif}
+.next{background:rgba(255,255,255,.07);border-radius:16px;padding:12px 14px;margin:4px 0 16px;font-weight:600}
+.next b{color:var(--gold)}
+.next .bar{height:10px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden}
+.next .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6b57,#d81f1a);border-radius:9px}
+.back{appearance:none;border:0;background:none;color:var(--mut);font:700 15px Barlow,sans-serif;min-height:44px;margin-top:8px;cursor:pointer}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:6}
 @keyframes pulse{50%{outline-color:rgba(255,90,74,.25)}}
 @media(prefers-reduced-motion:reduce){.panel{animation:none}#snow{display:none}.door.now{animation:none}#arc{transition:none}}
@@ -152,7 +174,13 @@ h2{font:400 22px/1.1 Anton,Impact,sans-serif;margin:26px 0 10px;letter-spacing:.
 <body>
 <canvas id="snow"></canvas>
 <canvas id="fx"></canvas>
-<main>
+<nav class="tabs" id="tabs">
+  <button type="button" data-p="0" class="on">Reto</button>
+  <button type="button" data-p="1">Héroes <span id="tabCount">0/13</span></button>
+  <i id="tabBar"></i>
+</nav>
+<div class="pager" id="pager">
+<main class="page" id="p0">
   <h1>ADVIENTO DE <span>FLEXIONES</span></h1>
   <p class="sub">1 – 24 de diciembre · 1.000 flexiones</p>
 
@@ -177,9 +205,7 @@ h2{font:400 22px/1.1 Anton,Impact,sans-serif;margin:26px 0 10px;letter-spacing:.
 
   <section class="today" id="today"></section>
 
-  <h2>TUS HÉROES</h2>
-  <div class="heroes" id="heroes"></div>
-  <p class="legend">13 héroes por reclutar, uno cada dos días si no fallas. El último, a las 1.000.</p>
+  <button class="teaser" id="teaser" type="button"></button>
 
   <h2>TU CALENDARIO</h2>
   <div class="grid" id="grid"></div>
@@ -190,6 +216,15 @@ h2{font:400 22px/1.1 Anton,Impact,sans-serif;margin:26px 0 10px;letter-spacing:.
   </div>
   <p class="foot" id="sync">Tu progreso se guarda en este móvil.</p>
 </main>
+<main class="page" id="p1">
+  <h1>TUS <span>HÉROES</span></h1>
+  <p class="sub" id="heroSub"></p>
+  <div class="next" id="next"></div>
+  <div class="heroes" id="heroes"></div>
+  <p class="legend">13 héroes por reclutar, uno cada dos días si no fallas. El último, a las 1.000. Toca uno desbloqueado para volver a ver su animación.</p>
+  <button class="back" type="button" data-p="0">← Volver al reto</button>
+</main>
+</div>
 
 <div class="pop" id="pop" role="dialog" aria-modal="true">
   <div class="panel">
@@ -285,7 +320,7 @@ function render(){
   document.getElementById('sDays').textContent=done.size+'/24';
   document.getElementById('sStreak').textContent=streak();
   document.getElementById('sPct').textContent=Math.round(pct*100)+'%';
-  renderToday();renderGrid();renderHeroes();
+  renderToday();renderGrid();renderHeroes();if(typeof renderTeaser==='function')renderTeaser();
 }
 
 let pending=null;
@@ -459,6 +494,24 @@ function checkHeroes(celebrate){
  HEROES.forEach((h,i)=>{if(s>=h.at&&!seen.has(h.at)){seen.add(h.at);last=i}});
  saveSeen();
  if(last>=0){setTimeout(()=>{showHero(last,celebrate,true);if(celebrate&&HEROES[last].anim!=='final')setTimeout(()=>burst(160),500)},celebrate?350:300)}
+}
+
+
+/* PANTALLAS: Reto ⇄ Héroes */
+const pager=document.getElementById('pager'),tabs=[...document.querySelectorAll('#tabs button')],bar=document.getElementById('tabBar');
+function goPage(p){pager.scrollTo({left:p*pager.clientWidth,behavior:reduce?'auto':'smooth'})}
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>goPage(+b.dataset.p)));
+document.getElementById('teaser').addEventListener('click',()=>goPage(1));
+pager.addEventListener('scroll',()=>{const f=pager.scrollLeft/Math.max(1,pager.clientWidth);bar.style.transform=`translateX(${f*100}%)`;const p=Math.round(f);tabs.forEach((t,i)=>t.classList.toggle('on',i===p))},{passive:true});
+addEventListener('resize',()=>{const p=tabs.findIndex(t=>t.classList.contains('on'));pager.scrollLeft=p*pager.clientWidth});
+function renderTeaser(){
+ const s=sumDone(),got=HEROES.filter(h=>s>=h.at).length,nx=HEROES.find(h=>s<h.at),lastGot=[...HEROES].reverse().find(h=>s>=h.at);
+ document.getElementById('tabCount').textContent=got+'/'+HEROES.length;
+ const show=nx||lastGot;
+ document.getElementById('teaser').innerHTML=`<span class="tf ${nx?'lk':''}"><img src="heroes/${show.img}.jpg" alt=""></span><span><b>TUS HÉROES · ${got}/${HEROES.length}</b><small>${nx?'Próximo héroe en '+fmt(nx.at-s)+' flexiones':'¡Equipo completo!'}</small></span><span class="ar">›</span>`;
+ const prev=[...HEROES].reverse().find(h=>s>=h.at),from=prev?prev.at:0;
+ document.getElementById('heroSub').textContent=got+' de '+HEROES.length+' reclutados';
+ document.getElementById('next').innerHTML=nx?`Próximo héroe a las <b>${fmt(nx.at)}</b> flexiones · te faltan <b>${fmt(nx.at-s)}</b><div class="bar"><i style="width:${Math.round((s-from)/(nx.at-from)*100)}%"></i></div>`:'<b>¡Has reclutado a todo el equipo!</b> Feliz Navidad.';
 }
 
 load();render();checkHeroes(false);
