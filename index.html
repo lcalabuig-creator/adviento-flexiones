@@ -72,21 +72,21 @@ h2{font:400 22px/1.1 Anton,Impact,sans-serif;margin:26px 0 10px;letter-spacing:.
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
 .ghost:active{box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
-.heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.heroes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .hero{appearance:none;border:0;padding:0;background:#fff;border-radius:6px;cursor:pointer;color:#111;text-align:center;box-shadow:4px 4px 0 #000;overflow:hidden;font-family:Bangers,Anton,sans-serif;transform:rotate(-1deg)}
 .hero:nth-child(even){transform:rotate(1.2deg)}
-.hero svg{display:block;width:100%;height:auto}
-.hn{display:block;font-size:16px;letter-spacing:.5px;padding:5px 4px 0;line-height:1.05}
+.hi{display:block;aspect-ratio:166/248;background:#eee;overflow:hidden}.hi img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.hn{display:block;font-size:15px;letter-spacing:.5px;padding:5px 4px 0;line-height:1.05}
 .ha{display:block;font:600 12px Barlow,sans-serif;color:#555;padding:0 4px 7px}
 .hero.locked{cursor:default;background:#163d31;color:var(--mut)}
-.hero.locked svg{filter:brightness(0) opacity(.55)}
+.hero.locked .hi{background:#0f3329}.hi{position:relative}.hero.locked img{filter:blur(9px) grayscale(1) brightness(.45);transform:scale(1.15)}.hero.locked .hi::after{content:"?";position:absolute;inset:0;display:grid;place-content:center;font:400 56px Bangers,Anton,sans-serif;color:var(--gold);text-shadow:3px 3px 0 #000}
 .hero.locked .ha{color:var(--mut)}
 .pop{position:fixed;inset:0;z-index:7;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
 .pop.on{display:flex}
 .panel{background:#ffe14d;border:5px solid #000;box-shadow:8px 8px 0 #000;max-width:360px;width:100%;padding:14px;text-align:center;color:#111;animation:zoom .45s cubic-bezier(.2,1.6,.4,1)}
 .panel .kick{font:400 22px/1 Bangers,Anton,sans-serif;letter-spacing:1px;color:#e3312b;-webkit-text-stroke:1px #000;margin-bottom:8px}
 .panel .art{border:4px solid #000}
-.panel .art svg{display:block;width:100%;height:auto}
+.panel .art{background:#fff}.panel .art img{display:block;width:auto;max-width:100%;max-height:44vh;margin:0 auto}
 .panel h3{font:400 34px/1 Bangers,Anton,sans-serif;letter-spacing:1px;margin:10px 0 2px}
 .panel .at{font:700 14px Barlow,sans-serif;margin:0 0 10px}
 .bubble{position:relative;background:#fff;border:3px solid #000;border-radius:18px;padding:10px 12px;font:400 20px/1.15 Bangers,Anton,sans-serif;letter-spacing:.4px;margin:6px 0 14px}
@@ -129,7 +129,7 @@ h2{font:400 22px/1.1 Anton,Impact,sans-serif;margin:26px 0 10px;letter-spacing:.
 
   <h2>TUS HÉROES</h2>
   <div class="heroes" id="heroes"></div>
-  <p class="legend">Desbloquea un héroe a las 100, 250, 500, 750 y 1.000 flexiones.</p>
+  <p class="legend">12 mercenarios por reclutar: uno cada pocas flexiones hasta las 1.000.</p>
 
   <h2>TU CALENDARIO</h2>
   <div class="grid" id="grid"></div>
@@ -259,7 +259,7 @@ document.getElementById('grid').onclick=e=>{
 
 function toggle(d,on){
   if(on)done.add(d);else done.delete(d);
-  saveLocal();render();if(on)checkHeroes(true);
+  saveLocal();render();if(on){const before=seen.size;checkHeroes(true);if(seen.size===before)dayDing()}
   if(on){burst(sumDone()>=TOTAL?260:110);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
 }
 
@@ -296,62 +296,41 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 if(!standalone)document.getElementById('sync').textContent='Consejo: en Safari pulsa Compartir → «Añadir a pantalla de inicio».';
 const startDay=new Date().getDate();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().getDate()!==startDay)location.reload()});
-/* HÉROES DE CÓMIC (personajes originales) */
+/* HÉROES (personajes de Luis) */
 const HEROES=[
- {at:100,name:'EL RECLUTA',quote:'¡Cien! Esto no ha hecho más que empezar.',bg:'#2fbf71',burst:'#ffe14d',skin:'#f1c27d',shirt:'#3b5d2a',tank:true,hair:'buzz',hc:'#5a3a1a',eyes:'angry',mouth:'grin',extra:['dogtags']},
- {at:250,name:'SENSEI TORMENTA',quote:'El suelo es tu maestro. Bésalo 250 veces.',bg:'#3a7bd5',burst:'#ff6b57',skin:'#e8b88f',shirt:'#f6f3ec',hair:'bun',hc:'#9aa0a6',eyes:'angry',mouth:'smirk',extra:['gi','headband']},
- {at:500,name:'EL MAMUT',quote:'Mitad del camino. Cero excusas.',bg:'#e3312b',burst:'#ffd166',skin:'#c68642',shirt:'#1b1b1b',tank:true,hair:'bald',eyes:'shades',mouth:'grin',stubble:true,wide:true,extra:['chain']},
- {at:750,name:'COMANDANTE ACERO',quote:'¡Escuadrón! Quedan 250. Nadie se queda atrás.',bg:'#7b4bd6',burst:'#4fc1c6',skin:'#f0c8a0',shirt:'#556b2f',hair:'none',eyes:'patch',mouth:'shout',stubble:true,extra:['beret','scar','bandolier']},
- {at:1000,name:'SANTA COMANDO',quote:'Ho-ho-HOOO. Mil flexiones. Eres leyenda.',bg:'#0c2a21',burst:'#e3312b',skin:'#f3c9a5',shirt:'#d81f1a',hair:'santa',eyes:'shades',mouth:'santa',extra:['candy']}
+ {at:50,img:'hemsworth',name:'BILL «THE KID» TIMMONS',actor:'Hemsworth',quote:'El novato del equipo ya ha entrado en calor. ¡Sigue así!'},
+ {at:100,img:'couture',name:'TOLL ROAD',actor:'Couture',quote:'Cien flexiones. Ahora sí que tienes orejas de luchador.'},
+ {at:150,img:'adkins',name:'HECTOR',actor:'Adkins',quote:'150. No me mires así: todavía no has visto nada.'},
+ {at:250,img:'crews',name:'HALE CAESAR',actor:'Crews',quote:'¡250! Esos brazos ya hacen ruido.'},
+ {at:300,img:'li',name:'YIN YANG',actor:'Li',quote:'Poco a poco, sin prisa. 300 y la técnica intacta.'},
+ {at:400,img:'lundgren',name:'GUNNAR JENSEN',actor:'Lundgren',quote:'400. Hasta yo empiezo a respetarte.'},
+ {at:500,img:'vandamme',name:'JEAN VILAIN',actor:'Van Damme',quote:'¿La mitad ya? Esto no me lo esperaba.'},
+ {at:600,img:'willis',name:'CHURCH',actor:'Willis',quote:'600. Te estoy vigilando. Y me gusta lo que veo.'},
+ {at:650,img:'schwarzenegger',name:'TRENCH',actor:'Schwarzenegger',quote:'650. Volverás mañana, y lo sabes.'},
+ {at:750,img:'norris',name:'BOOKER',actor:'Norris',quote:'750. El suelo ya te tiene miedo.'},
+ {at:900,img:'statham',name:'LEE CHRISTMAS',actor:'Statham',quote:'900. Navidad está a la vuelta de la esquina, y yo también.'},
+ {at:1000,img:'stallone',name:'BARNEY ROSS',actor:'Stallone',quote:'1.000 flexiones. Bienvenido a los Mercenarios.'}
 ];
-function heroSVG(h,uid){
- const K='#111',S=`stroke="${K}" stroke-width="5" stroke-linejoin="round"`;
- let pts=[];for(let i=0;i<32;i++){const a=i/32*Math.PI*2,r=i%2?62:98;pts.push((100+Math.cos(a)*r).toFixed(1)+','+(100+Math.sin(a)*r).toFixed(1))}
- const rx=h.wide?46:40;
- let o=`<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="d${uid}" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#000"/></pattern></defs>
- <rect width="200" height="200" fill="${h.bg}"/><polygon points="${pts.join(' ')}" fill="${h.burst}"/><rect width="200" height="200" fill="url(#d${uid})" opacity=".18"/>`;
- // torso
- o+=`<path d="M10 204 C18 160 50 144 100 144 C150 144 182 160 190 204Z" fill="${h.tank?h.skin:h.shirt}" ${S}/>`;
- if(h.tank)o+=`<path d="M58 204 L62 154 Q100 174 138 154 L142 204Z" fill="${h.shirt}" ${S}/>`;
- if(h.extra.includes('gi'))o+=`<path d="M62 150 L100 204 L138 150" fill="none" stroke="${K}" stroke-width="12"/><path d="M62 150 L100 204 L138 150" fill="none" stroke="#f6f3ec" stroke-width="4"/>`;
- if(h.extra.includes('bandolier'))o+=`<path d="M46 158 L170 204" stroke="#6b4423" stroke-width="16"/>`+[0,1,2,3,4].map(i=>`<rect x="${62+i*22}" y="${158+i*8.2}" width="7" height="13" rx="2" fill="#d4a017" stroke="${K}" stroke-width="2" transform="rotate(20 ${65+i*22} ${164+i*8.2})"/>`).join('');
- if(h.extra.includes('candy'))o+=`<path d="M46 158 L170 204" stroke="#f6f3ec" stroke-width="16"/>`+[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M${50+i*14} ${154+i*5.2} l12 6" stroke="#d81f1a" stroke-width="5"/>`).join('')+`<path d="M46 158 L170 204" stroke="${K}" stroke-width="2" fill="none" transform="translate(0,-8)"/><path d="M46 158 L170 204" stroke="${K}" stroke-width="2" fill="none" transform="translate(0,8)"/><path d="M30 196 L30 160 Q30 148 42 148 Q54 148 54 160" fill="none" stroke="#f6f3ec" stroke-width="7"/><path d="M30 196 L30 160 Q30 148 42 148 Q54 148 54 160" fill="none" stroke="#d81f1a" stroke-width="7" stroke-dasharray="5 6"/>`;
- // cuello, orejas, cabeza
- o+=`<path d="M84 124 L84 152 Q100 160 116 152 L116 124Z" fill="${h.skin}" ${S}/>`;
- o+=`<ellipse cx="${100-rx}" cy="96" rx="8" ry="12" fill="${h.skin}" ${S}/><ellipse cx="${100+rx}" cy="96" rx="8" ry="12" fill="${h.skin}" ${S}/>`;
- o+=`<path d="M${100-rx} 90 Q${100-rx} 44 100 44 Q${100+rx} 44 ${100+rx} 90 Q${100+rx} 126 ${h.wide?118:112} 136 Q100 142 ${h.wide?82:88} 136 Q${100-rx} 126 ${100-rx} 90Z" fill="${h.skin}" ${S}/>`;
- if(h.stubble)o+=`<path d="M${104-rx} 108 Q${106-rx} 128 ${h.wide?84:90} 134 Q100 140 ${h.wide?116:110} 134 Q${94+rx} 128 ${96+rx} 108 Q100 124 ${104-rx} 108Z" fill="#000" opacity=".16"/>`;
- // pelo
- if(h.hair==='buzz'||h.hair==='bun'){o+=`<path d="M${101-rx} 86 Q${100-rx} 40 100 40 Q${100+rx} 40 ${99+rx} 86 Q${92+rx} 62 100 62 Q${108-rx} 62 ${101-rx} 86Z" fill="${h.hc}" ${S}/>`}
- if(h.hair==='bun')o+=`<circle cx="100" cy="34" r="13" fill="${h.hc}" ${S}/>`;
- if(h.hair==='bald')o+=`<path d="M78 60 Q88 52 100 52" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>`;
- // cejas y ojos
- if(h.eyes==='angry'||h.eyes==='patch'){
-  o+=`<path d="M74 80 L94 88 M126 80 L106 88" stroke="${K}" stroke-width="6" stroke-linecap="round"/>`;
-  if(h.eyes==='angry')o+=`<ellipse cx="86" cy="95" rx="4" ry="5" fill="${K}"/>`;
-  o+=`<ellipse cx="114" cy="95" rx="4" ry="5" fill="${K}"/>`;
-  if(h.eyes==='patch')o+=`<path d="M${102-rx} 76 L${98+rx} 86" stroke="${K}" stroke-width="3"/><ellipse cx="86" cy="94" rx="12" ry="10" fill="${K}"/>`;
- }
- if(h.eyes==='shades')o+=`<path d="M66 86 H96 V96 Q96 106 82 106 Q66 106 66 96Z M104 86 H134 V96 Q134 106 118 106 Q104 106 104 96Z" fill="${K}" stroke="${K}" stroke-width="3"/><path d="M96 89 H104" stroke="${K}" stroke-width="4"/><path d="M72 90 L80 90 M110 90 L118 90" stroke="#9fd8ff" stroke-width="3" stroke-linecap="round"/>`;
- // nariz
- o+=`<path d="M100 98 L95 111 L104 111" stroke="${K}" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
- if(h.extra.includes('scar'))o+=`<path d="M120 72 L130 104 M121 80 L127 78 M123 88 L129 86 M125 96 L131 94" stroke="#9b2c2c" stroke-width="2.5" stroke-linecap="round"/>`;
- // boca
- if(h.mouth==='grin')o+=`<path d="M82 119 Q100 132 118 119 Q100 124 82 119Z" fill="#fff" ${S.replace('5','3.5')}/>`;
- if(h.mouth==='smirk')o+=`<path d="M86 122 Q104 126 116 116" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
- if(h.mouth==='shout')o+=`<ellipse cx="100" cy="122" rx="10" ry="8" fill="#5a1010" stroke="${K}" stroke-width="3.5"/><rect x="93" y="115" width="14" height="4" fill="#fff"/>`;
- if(h.hair==='santa'){
-  o+=`<path d="M${100-rx} 98 Q${98-rx} 150 100 162 Q${102+rx} 150 ${100+rx} 98 Q${92+rx} 124 100 124 Q${108-rx} 124 ${100-rx} 98Z" fill="#fff" ${S}/>`;
-  o+=`<path d="M92 128 Q100 136 108 128" stroke="${K}" stroke-width="3.5" fill="#7a1010"/>`;
-  o+=`<path d="M76 118 Q88 108 100 116 Q112 108 124 118 Q112 124 100 120 Q88 124 76 118Z" fill="#fff" ${S.replace('5','3.5')}/>`;
-  o+=`<path d="M58 70 Q66 26 110 24 Q150 24 168 58 L150 70 Q130 46 104 48 Q80 50 70 70Z" fill="#d81f1a" ${S}/>`;
-  o+=`<rect x="54" y="62" width="92" height="16" rx="8" fill="#fff" ${S}/><circle cx="166" cy="62" r="11" fill="#fff" ${S}/>`;
- }
- if(h.extra.includes('headband'))o+=`<rect x="${100-rx-1}" y="64" width="${rx*2+2}" height="11" fill="#e3312b" ${S.replace('5','3.5')}/><path d="M${100+rx} 70 L${120+rx} 84 L${112+rx} 66 L${126+rx} 70" fill="#e3312b" ${S.replace('5','3.5')}/>`;
- if(h.extra.includes('beret'))o+=`<path d="M52 66 Q50 40 96 36 Q146 34 150 58 Q148 70 100 66 Q60 66 52 66Z" fill="#7a1a1a" ${S}/><circle cx="74" cy="56" r="6" fill="#ffd166" stroke="${K}" stroke-width="2.5"/>`;
- if(h.extra.includes('dogtags'))o+=`<path d="M86 150 Q100 180 114 150" stroke="#bbb" stroke-width="2.5" fill="none"/><rect x="95" y="170" width="10" height="15" rx="2" fill="#ddd" stroke="${K}" stroke-width="2.5"/>`;
- if(h.extra.includes('chain'))o+=`<path d="M80 150 Q100 184 120 150" stroke="#f5c542" stroke-width="7" fill="none" stroke-dasharray="7 3"/>`;
- return o+`<rect x="2.5" y="2.5" width="195" height="195" fill="none" stroke="${K}" stroke-width="5"/></svg>`;
+const heroImg=(h,big)=>`<img src="heroes/${h.img}.jpg" alt="${h.name}" loading="${big?'eager':'lazy'}" decoding="async">`;
+
+/* SONIDOS (Web Audio, sin archivos) */
+let ac=null;
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function tone(f,t,d,type,vol){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,a.currentTime+t);g.gain.setValueAtTime(0,a.currentTime+t);g.gain.linearRampToValueAtTime(vol||.18,a.currentTime+t+.01);g.gain.exponentialRampToValueAtTime(.0008,a.currentTime+t+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.05)}
+function punch(t){const a=audio();if(!a)return;const n=a.sampleRate*.25,buf=a.createBuffer(1,n,a.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=900;g.gain.value=.9;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+t);const o=a.createOscillator(),og=a.createGain();o.frequency.setValueAtTime(150,a.currentTime+t);o.frequency.exponentialRampToValueAtTime(40,a.currentTime+t+.25);og.gain.setValueAtTime(.7,a.currentTime+t);og.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.connect(og).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.35)}
+function dayDing(){tone(880,0,.12,'triangle',.2);tone(1318,.08,.25,'triangle',.2)}
+/* una fanfarria distinta por héroe: golpe + melodía */
+const N={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,Bb4:466,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,C6:1047};
+const TUNES=[
+ ['C5','E5','G5'],['G4','C5','E5','G5'],['A4','C5','E5','A5'],['C5','C5','G5','C6'],
+ ['E5','D5','E5','G5','A5'],['D4','F4','A4','D5'],['A5','F5','D5','Bb4'],['G4','B4','D5','G5'],
+ ['C4','G4','C5','E5','G5'],['E4','A4','C5','E5','A5'],['G5','E5','C5','G5','C6'],['C5','E5','G5','C6','G5','C6']
+];
+function heroSound(i){
+ punch(0);
+ const t=TUNES[i]||TUNES[0],last=t.length-1;
+ t.forEach((n,k)=>{tone(N[n],.22+k*.13,k===last?.7:.16,'square',.13);tone(N[n]/2,.22+k*.13,k===last?.7:.16,'sawtooth',.06)});
+ if(i===HEROES.length-1){punch(.22+t.length*.13);[0,.1,.2].forEach((d,k)=>tone([1047,1319,1568][k],.4+t.length*.13+d,1,'triangle',.12))}
 }
 let seen=new Set();
 try{(JSON.parse(localStorage.getItem(KEY+'-heroes')||'[]')).forEach(x=>seen.add(x))}catch(e){}
@@ -360,13 +339,14 @@ function renderHeroes(){
  const s=sumDone();
  document.getElementById('heroes').innerHTML=HEROES.map((h,i)=>{
   const ok=s>=h.at;
-  return `<button class="hero ${ok?'':'locked'}" data-h="${i}" ${ok?'':'aria-disabled="true"'}>${heroSVG(h,'g'+i)}<span class="hn">${ok?h.name:'???'}</span><span class="ha">${fmt(h.at)} flexiones</span></button>`;
+  return `<button class="hero ${ok?'':'locked'}" data-h="${i}" ${ok?'':'aria-disabled="true"'}><span class="hi">${heroImg(h)}</span><span class="hn">${ok?h.name:'???'}</span><span class="ha">${fmt(h.at)} flexiones</span></button>`;
  }).join('');
 }
 const pop=document.getElementById('pop');
-function showHero(i){
+function showHero(i,sound){
+ if(sound)heroSound(i);
  const h=HEROES[i];
- document.getElementById('popArt').innerHTML=heroSVG(h,'p'+i);
+ document.getElementById('popArt').innerHTML=heroImg(h,true);
  document.getElementById('popName').textContent=h.name;
  document.getElementById('popQuote').textContent=h.quote;
  document.getElementById('popAt').textContent=fmt(h.at)+' flexiones conseguidas';
@@ -374,12 +354,12 @@ function showHero(i){
 }
 document.getElementById('popClose').onclick=()=>pop.classList.remove('on');
 pop.onclick=e=>{if(e.target===pop)pop.classList.remove('on')};
-document.getElementById('heroes').onclick=e=>{const b=e.target.closest('.hero');if(b&&!b.classList.contains('locked'))showHero(+b.dataset.h)};
+document.getElementById('heroes').onclick=e=>{const b=e.target.closest('.hero');if(b&&!b.classList.contains('locked'))showHero(+b.dataset.h,true)};
 function checkHeroes(celebrate){
  const s=sumDone();let last=-1;
  HEROES.forEach((h,i)=>{if(s>=h.at&&!seen.has(h.at)){seen.add(h.at);last=i}});
  saveSeen();
- if(last>=0){setTimeout(()=>{showHero(last);if(celebrate)burst(200)},celebrate?650:300)}
+ if(last>=0){if(celebrate)heroSound(last);setTimeout(()=>{showHero(last);if(celebrate)burst(200)},celebrate?450:300)}
 }
 
 load();render();checkHeroes(false);
