@@ -129,7 +129,7 @@ h2{font:400 22px/1.1 Anton,Impact,sans-serif;margin:26px 0 10px;letter-spacing:.
 
   <h2>TUS HÉROES</h2>
   <div class="heroes" id="heroes"></div>
-  <p class="legend">12 mercenarios por reclutar: uno cada pocas flexiones hasta las 1.000.</p>
+  <p class="legend">13 héroes por reclutar, uno cada dos días si no fallas. El último, a las 1.000.</p>
 
   <h2>TU CALENDARIO</h2>
   <div class="grid" id="grid"></div>
@@ -307,9 +307,10 @@ const HEROES=[
  {at:500,img:'vandamme',name:'JEAN VILAIN',actor:'Van Damme',quote:'¿La mitad ya? Esto no me lo esperaba.'},
  {at:600,img:'willis',name:'CHURCH',actor:'Willis',quote:'600. Te estoy vigilando. Y me gusta lo que veo.'},
  {at:650,img:'schwarzenegger',name:'TRENCH',actor:'Schwarzenegger',quote:'650. Volverás mañana, y lo sabes.'},
- {at:750,img:'norris',name:'BOOKER',actor:'Norris',quote:'750. El suelo ya te tiene miedo.'},
- {at:900,img:'statham',name:'LEE CHRISTMAS',actor:'Statham',quote:'900. Navidad está a la vuelta de la esquina, y yo también.'},
- {at:1000,img:'stallone',name:'BARNEY ROSS',actor:'Stallone',quote:'1.000 flexiones. Bienvenido a los Mercenarios.'}
+ {at:700,img:'norris',name:'BOOKER',actor:'Norris',quote:'700. El suelo ya te tiene miedo.'},
+ {at:800,img:'statham',name:'LEE CHRISTMAS',actor:'Statham',quote:'800. Navidad está a la vuelta de la esquina, y yo también.'},
+ {at:900,img:'stallone',name:'BARNEY ROSS',actor:'Stallone',quote:'900. Bienvenido a los Mercenarios. Solo queda uno.'},
+ {at:1000,img:'mcclane',name:'McCLANE',actor:'',quote:'1.000 flexiones, en camiseta y en Nochebuena. ¡Feliz Navidad, héroe!'}
 ];
 const heroImg=(h,big)=>`<img src="heroes/${h.img}.jpg" alt="${h.name}" loading="${big?'eager':'lazy'}" decoding="async">`;
 
@@ -324,7 +325,7 @@ const N={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,Bb4:466,B4:494,C5:523,D5:587,
 const TUNES=[
  ['C5','E5','G5'],['G4','C5','E5','G5'],['A4','C5','E5','A5'],['C5','C5','G5','C6'],
  ['E5','D5','E5','G5','A5'],['D4','F4','A4','D5'],['A5','F5','D5','Bb4'],['G4','B4','D5','G5'],
- ['C4','G4','C5','E5','G5'],['E4','A4','C5','E5','A5'],['G5','E5','C5','G5','C6'],['C5','E5','G5','C6','G5','C6']
+ ['C4','G4','C5','E5','G5'],['E4','A4','C5','E5','A5'],['G5','E5','C5','G5','C6'],['F4','A4','C5','F5'],['C5','E5','G5','C6','G5','C6']
 ];
 function heroSound(i){
  punch(0);
