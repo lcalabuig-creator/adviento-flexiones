@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Adviento de Flexiones</title>
+<title>Retos de Flexiones</title>
 <meta name="theme-color" content="#0c2a21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: entrenador de gimnasio en Navidad, directo y con energía
+/* VOICE: entrenador de gimnasio con temporadas: Navidad, invierno vikingo, San Valentín y Fallas
    IDEA: un calendario de Adviento de cartón: 24 puertas que se abren al cumplir
    PICTURE: anillo gigante de 1.000 flexiones que se llena en rojo, con la puerta de hoy debajo
    COLOUR and TYPE: verde abeto profundo, rojo Navidad, blanco nieve; Anton condensada + Barlow
@@ -24,7 +24,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;
- background:radial-gradient(120% 60% at 50% 0%,#1a5442 0%,var(--bg) 60%) fixed}
+ background:radial-gradient(120% 60% at 50% 0%,var(--glow,#1a5442) 0%,var(--bg) 60%) fixed;transition:background .4s}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px}
 h1{font:400 34px/1.05 Anton,Impact,sans-serif;letter-spacing:.5px;margin:6px 0 2px;text-align:center}
@@ -123,7 +123,7 @@ h2{font:400 22px/1.1 Anton,Impact,sans-serif;margin:26px 0 10px;letter-spacing:.
 @keyframes ghost{0%{opacity:.9;transform:translateX(-260%) skewX(-18deg)}80%{opacity:.5}100%{opacity:0;transform:translateX(-58%) skewX(-6deg)}}
 @keyframes kick{0%,100%{rotate:0deg}25%{rotate:-14deg;translate:0 -6%}50%{rotate:10deg}75%{rotate:-4deg}}
 @keyframes glint{0%{transform:scale(0) rotate(0)}50%{transform:scale(1.2) rotate(90deg)}100%{transform:scale(0) rotate(180deg)}}
-.final{background:radial-gradient(120% 80% at 50% 100%,#1a5442,#06140f 70%)}
+.final{background:radial-gradient(120% 80% at 50% 100%,var(--fbg,#1a5442),var(--fbg2,#06140f) 70%)}
 .final canvas{inset:0;width:100%;height:100%;z-index:1}
 .final .count{left:50%;top:4%;transform:translateX(-50%);z-index:4;font:400 72px/1 Anton,Impact,sans-serif;color:#fff;text-shadow:0 0 24px #ffd16699,4px 4px 0 #000}
 .final .sh{height:62%;bottom:2%}
@@ -169,6 +169,37 @@ body{overflow:hidden}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:6}
 @keyframes pulse{50%{outline-color:rgba(255,90,74,.25)}}
 @media(prefers-reduced-motion:reduce){.panel{animation:none}#snow{display:none}.door.now{animation:none}#arc{transition:none}}
+
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px 6px;scroll-snap-type:x proximity}
+.chips::-webkit-scrollbar{display:none}
+.chip{appearance:none;flex:none;border:0;border-radius:14px;padding:7px 12px;min-height:44px;background:rgba(255,255,255,.07);color:var(--ink);font-family:Barlow,sans-serif;text-align:left;cursor:pointer;scroll-snap-align:start}
+.chip b{display:block;font:800 14px/1.1 Barlow,sans-serif;white-space:nowrap}
+.chip small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.chip.on{background:var(--red);box-shadow:0 4px 14px -6px var(--red)}
+.chip.on small{color:#fff;opacity:.85}
+.chip:focus-visible,.item:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.items{display:grid;gap:8px;text-align:left;margin-top:4px}
+.item{appearance:none;border:0;display:grid;grid-template-columns:34px 1fr;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.95);color:#2a1a14;font:600 17px Barlow,sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);text-align:left}
+.item .it b{font:400 22px/1 Anton,Impact,sans-serif;margin-right:4px}
+.item .ck{width:30px;height:30px;border-radius:9px;border:3px solid #2a1a14;display:grid;place-content:center;font:900 18px Barlow;color:#fff}
+.item.ok{background:#ffe08a;color:#4a2a00}
+.item.ok .ck{background:var(--red);border-color:var(--red)}
+.item.max{grid-template-columns:34px 1fr;cursor:default}
+.item.max .it b{font:800 16px/1.2 Barlow,sans-serif;display:block}
+.item.max .it small{display:block;font-size:13px;color:#6a5040}
+.item.max .mx{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:8px}
+.item.max input{font:400 24px Anton,Impact,sans-serif;min-height:46px;border-radius:10px;border:2px solid #2a1a14;padding:0 12px;width:100%;background:#fff;color:#2a1a14}
+.item.max .mx button{appearance:none;border:0;border-radius:10px;min-width:64px;background:var(--red);color:#fff;font:800 17px Barlow,sans-serif;cursor:pointer}
+.okday{margin-top:12px;font:800 16px Barlow,sans-serif;color:#fff;background:rgba(0,0,0,.22);border-radius:12px;padding:10px}
+.card .items{margin-bottom:14px}
+.door.part{box-shadow:inset 0 0 0 3px var(--gold)}
+.door .r{font-size:12px}
+.hero.cb .hi{background:var(--hb,#3a7bd5)}
+.hero.cb .hi img{object-fit:contain;object-position:50% 100%;padding:6px 4px 0}
+.teaser .tf.cb img{object-fit:contain;object-position:50% 100%;background:var(--red)}
+.final .cu{left:50%;top:25.5%;transform:translateX(-50%);z-index:4;font:800 14px Barlow,sans-serif;color:#fff;letter-spacing:2px;text-transform:uppercase;opacity:.85}
+.final .fx{top:33%}
+.stat small{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -181,47 +212,44 @@ body{overflow:hidden}
 </nav>
 <div class="pager" id="pager">
 <main class="page" id="p0">
-  <h1>ADVIENTO DE <span>FLEXIONES</span></h1>
-  <p class="sub">1 – 24 de diciembre · 1.000 flexiones</p>
-
+  <div class="chips" id="chips" aria-label="Temporadas"></div>
+  <h1 id="h1">ADVIENTO DE <span>FLEXIONES</span></h1>
+  <p class="sub" id="sub">1 – 24 de diciembre · 1.000 flexiones</p>
   <div class="ring" aria-label="Progreso">
     <svg viewBox="0 0 200 200">
       <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="16"/>
       <circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"/>
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b57"/><stop offset="1" stop-color="#d81f1a"/></linearGradient></defs>
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--red2)"/><stop offset="1" stop-color="var(--red)"/></linearGradient></defs>
     </svg>
     <div class="c">
       <div class="big" id="done">0</div>
-      <div class="of">de 1.000 flexiones</div>
+      <div class="of" id="of">de 1.000 flexiones</div>
       <div class="left" id="left">Faltan 1.000</div>
     </div>
   </div>
-
   <div class="stats">
     <div class="stat"><b id="sDays">0/24</b><small>días hechos</small></div>
     <div class="stat"><b id="sStreak">0</b><small>racha</small></div>
-    <div class="stat"><b id="sPct">0%</b><small>completado</small></div>
+    <div class="stat"><b id="sLife">0</b><small>flexiones totales</small></div>
   </div>
-
   <section class="today" id="today"></section>
-
   <button class="teaser" id="teaser" type="button"></button>
-
   <h2>TU CALENDARIO</h2>
   <div class="grid" id="grid"></div>
   <div class="legend">
     <span><i style="background:linear-gradient(160deg,#ffe08a,#e9b43c)"></i>Hecho</span>
-    <span><i style="background:#1f3a33;box-shadow:inset 0 0 0 2px rgba(255,90,74,.7)"></i>Pendiente de días anteriores</span>
+    <span><i style="background:var(--door);box-shadow:inset 0 0 0 2px var(--gold)"></i>A medias</span>
+    <span><i style="background:#1f3a33;box-shadow:inset 0 0 0 2px rgba(255,90,74,.7)"></i>Pendiente</span>
     <span><i style="background:var(--door);opacity:.5"></i>Aún no toca</span>
   </div>
   <p class="foot" id="sync">Tu progreso se guarda en este móvil.</p>
 </main>
 <main class="page" id="p1">
-  <h1>TUS <span>HÉROES</span></h1>
+  <h1 id="h1h">TUS <span>HÉROES</span></h1>
   <p class="sub" id="heroSub"></p>
   <div class="next" id="next"></div>
   <div class="heroes" id="heroes"></div>
-  <p class="legend">13 héroes por reclutar, uno cada dos días si no fallas. El último, a las 1.000. Toca uno desbloqueado para volver a ver su animación.</p>
+  <p class="legend" id="heroLegend"></p>
   <button class="back" type="button" data-p="0">← Volver al reto</button>
 </main>
 </div>
@@ -233,7 +261,7 @@ body{overflow:hidden}
     <h3 id="popName"></h3>
     <p class="at" id="popAt"></p>
     <div class="bubble" id="popQuote"></div>
-    <p class="music" id="popMusic">🎵 Sonando: Jingle Bells</p>
+    <p class="music" id="popMusic"></p>
     <button class="btn" id="popClose">¡A POR MÁS!</button>
   </div>
 </div>
@@ -241,280 +269,591 @@ body{overflow:hidden}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true">
   <div class="card">
     <h3 id="shT"></h3><p id="shP"></p>
-    <div class="row"><button class="btn ghost" id="shNo">Cancelar</button><button class="btn" id="shYes">Sí</button></div>
+    <div id="shBody"></div>
+    <div class="row" id="shRow"><button class="btn ghost" id="shNo">Cancelar</button><button class="btn" id="shYes">Sí</button></div>
+    <button class="btn ghost" id="shClose" style="margin-top:10px">Cerrar</button>
   </div>
 </div>
-
 <script>
+/* Música de entrada de héroes — sintetizada con Web Audio (composiciones originales) */
+const Music = (() => {
+  let ac = null, out = null, verb = null, live = [];
+  function ctx() {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 12; comp.attack.value = .002; comp.release.value = .2;
+      comp.connect(ac.destination);
+      out = ac.createGain(); out.gain.value = .55; out.connect(comp);
+      // reverb sencilla
+      const len = ac.sampleRate * 2.2, ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+      verb = ac.createConvolver(); verb.buffer = ir; const vg = ac.createGain(); vg.gain.value = .2; verb.connect(vg).connect(comp);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  const F = n => { const m = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; const r = /^([A-G])(#|b)?(\d)$/.exec(n); let s = m[r[1]] + (r[2] === '#' ? 1 : r[2] === 'b' ? -1 : 0) + (r[3] - 4) * 12; return 440 * Math.pow(2, s / 12); };
+  function bus(rev) { const g = ac.createGain(); g.connect(out); if (rev) { const s = ac.createGain(); s.gain.value = rev; g.connect(s).connect(verb); } live.push(g); return g; }
+
+  function tone(f, t, d, o = {}) {
+    const osc = ac.createOscillator(), g = ac.createGain(), dest = o.dest || bus(o.rev || 0);
+    osc.type = o.type || 'sawtooth'; osc.frequency.setValueAtTime(f, t);
+    if (o.detune) osc.detune.value = o.detune;
+    if (o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide, t + d);
+    let node = osc;
+    if (o.lp) { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(o.lp, t); if (o.lpEnv) lp.frequency.linearRampToValueAtTime(o.lpEnv, t + Math.min(d, .25)); lp.Q.value = o.q || .7; node.connect(lp); node = lp; }
+    if (o.vib) { const v = ac.createOscillator(), vg = ac.createGain(); v.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * o.vib, t + Math.min(.4, d)); v.connect(vg).connect(osc.frequency); v.start(t); v.stop(t + d + .3); }
+    const A = o.a ?? .01, R = o.r ?? .12, V = o.vol ?? .15;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(V, t + A);
+    if (o.decay) g.gain.exponentialRampToValueAtTime(V * .0015 + .0001, t + d + R);
+    else { g.gain.setValueAtTime(V, t + Math.max(A, d - .02)); g.gain.exponentialRampToValueAtTime(.0001, t + d + R); }
+    node.connect(g).connect(dest); osc.start(t); osc.stop(t + d + R + .05);
+  }
+  function noise(t, d, o = {}) {
+    const n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), c = b.getChannelData(0);
+    for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, o.curve || 2);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = b; f.type = o.type || 'bandpass'; f.frequency.value = o.f || 1500; f.Q.value = o.q || .8; g.gain.value = o.vol ?? .3;
+    s.connect(f).connect(g).connect(o.dest || bus(o.rev || 0)); s.start(t);
+  }
+  const kick = (t, v = .9) => { tone(140, t, .32, { type: 'sine', slide: 38, vol: v, a: .002, decay: 1 }); };
+  const tom = (t, f = 95, v = .7) => { tone(f, t, .45, { type: 'sine', slide: f * .55, vol: v, a: .003, decay: 1, rev: .25 }); noise(t, .12, { f: 600, vol: .25 }); };
+  const snare = (t, v = .3) => { noise(t, .18, { f: 2200, q: .6, vol: v }); tone(190, t, .08, { type: 'triangle', vol: v * .6, decay: 1 }); };
+  const crash = (t, v = .3) => noise(t, 1.6, { type: 'highpass', f: 5000, vol: v, curve: 1.4, rev: .4 });
+  const castanet = (t, v = .35) => { noise(t, .035, { type: 'highpass', f: 2800, vol: v, curve: 4 }); noise(t + .045, .03, { type: 'highpass', f: 3200, vol: v * .8, curve: 4 }); };
+  const pop = (t, v = .6) => { noise(t, .16, { type: 'lowpass', f: 1800, vol: v, curve: 5 }); tone(90, t, .12, { type: 'sine', slide: 40, vol: v * .7, decay: 1 }); };
+
+  // instrumentos
+  const horn = (n, t, d, v = .16) => { tone(F(n), t, d, { type: 'sawtooth', lp: 500, lpEnv: 1400, a: .12, r: .35, vol: v, vib: .006, rev: .35 }); tone(F(n) / 2, t, d, { type: 'sawtooth', lp: 380, a: .14, r: .35, vol: v * .7, rev: .3 }); };
+  const fiddle = (n, t, d, v = .1) => tone(F(n), t, d, { type: 'sawtooth', lp: 2200, a: .05, r: .2, vol: v, vib: .012, rev: .3, detune: 4 });
+  const drone = (n, t, d, v = .07) => { tone(F(n), t, d, { type: 'sawtooth', lp: 420, a: .6, r: .8, vol: v, rev: .3 }); tone(F(n), t, d, { type: 'sawtooth', lp: 420, a: .6, r: .8, vol: v, detune: 9, rev: .3 }); };
+  const harp = (n, t, v = .12) => { v *= 1.7; tone(F(n), t, 1.4, { type: 'triangle', a: .003, vol: v, decay: 1, rev: .45 }); tone(F(n) * 2, t, .5, { type: 'sine', a: .002, vol: v * .35, decay: 1, rev: .45 }); };
+  const flute = (n, t, d, v = .11) => { v *= 1.7; tone(F(n), t, d, { type: 'sine', a: .06, r: .25, vol: v, vib: .01, rev: .45 }); tone(F(n) * 2, t, d, { type: 'sine', a: .08, r: .2, vol: v * .12, rev: .4 }); noise(t, .08, { f: 3000, vol: .03 }); };
+  const chime = (n, t, v = .08) => tone(F(n), t, 1.6, { type: 'sine', a: .002, vol: v * 1.6, decay: 1, rev: .6 }); const _chime0 = (n, t, v = .08) => tone(F(n), t, 1.6, { type: 'sine', a: .002, vol: v, decay: 1, rev: .6 });
+  const trumpet = (n, t, d, v = .13) => tone(F(n), t, d, { type: 'sawtooth', lp: 1300, lpEnv: 3200, q: 1.2, a: .02, r: .08, vol: v, vib: .004, rev: .2 });
+  const tuba = (n, t, d, v = .26) => tone(F(n), t, d, { type: 'triangle', a: .01, r: .06, vol: v });
+  const stab = (ns, t, d = .14, v = .06) => ns.forEach(n => tone(F(n), t, d, { type: 'sawtooth', lp: 1800, a: .005, r: .05, vol: v }));
+
+  /* ---------------- VIKINGO (Re dórico, 92 bpm) ---------------- */
+  function viking(full) {
+    if (full) return vikingFinal();
+    const T = ctx().currentTime + .08, b = 60 / 92, L = full ? 16 : 8;
+    drone('D2', T, L * b); drone('A2', T, L * b, .05);
+    for (let k = 0; k < L; k += 4) [0, 1.5, 2, 2.5].forEach((x, i) => tom(T + (k + x) * b, i === 0 ? 85 : 110, i === 0 ? .85 : .6));
+    for (let k = 0; k < L; k += 4) kick(T + k * b, .7);
+    horn('D3', T, 1.4 * b); horn('A3', T + 2 * b, .9 * b); horn('D4', T + 3 * b, 1.6 * b, .17);
+    [['A4', .5], ['G4', .5], ['F4', .5], ['G4', .5], ['A4', 1], ['D4', 1]].reduce((x, [n, d]) => (fiddle(n, T + (4 + x) * b, d * b * .95), x + d), 0);
+    if (full) {
+      [['D4', .5], ['F4', .5], ['A4', .5], ['C5', .5], ['D5', 1.5], ['C5', .5], ['A4', .5], ['G4', .5], ['F4', .5], ['E4', .5], ['D4', 2]]
+        .reduce((x, [n, d]) => (fiddle(n, T + (8 + x) * b, d * b * .95, .11), x + d), 0);
+      horn('D3', T + 8 * b, 3.5 * b, .12);
+      ['D3', 'A3', 'D4', 'F4'].forEach(n => horn(n, T + 14 * b, 2.6 * b, .13));
+      crash(T + 14 * b, .26); tom(T + 14 * b, 70, .55); kick(T + 14 * b, .55);
+      [12.5, 13, 13.25, 13.5, 13.75].forEach(x => tom(T + x * b, 120, .5));
+    } else { horn('D3', T + 6 * b, 2 * b, .12); horn('A3', T + 6 * b, 2 * b, .1); crash(T + 6 * b, .22); }
+    return (L + 2.5) * b;
+  }
+
+  /* ---------------- SAN VALENTÍN (Fa mayor, 80 bpm) ---------------- */
+  function valentine(full) {
+    if (full) return valentineFinal();
+    const T = ctx().currentTime + .08, b = .75;
+    const chords = [['F3', 'A3', 'C4', 'E4'], ['D3', 'F3', 'A3', 'C4'], ['Bb2', 'D3', 'F3', 'A3'], ['C3', 'E3', 'G3', 'Bb3']];
+    const reps = full ? 2 : 1;
+    for (let r = 0; r < reps; r++) chords.forEach((c, i) => {
+      const t0 = T + (r * 8 + i * 2) * b; [...c, c[1].replace(/\d/, m => +m + 1)].forEach((n, k) => harp(n, t0 + k * b * .25, .1));
+      [...c].reverse().forEach((n, k) => harp(n.replace(/\d/, m => +m + 1), t0 + b + k * b * .25, .07));
+      tone(F(c[0]) / 2, t0, 2 * b, { type: 'sine', a: .05, r: .3, vol: .2, rev: .2 });
+    });
+    const mel = [['C5', 1], ['F5', 1], ['E5', .5], ['D5', .5], ['A4', 1], ['D5', 1], ['F5', 1], ['E5', .5], ['G5', .5], ['Bb4', 1]];
+    mel.reduce((x, [n, d]) => (flute(n, T + x * b, d * b * .95), x + d), 0);
+    if (full) {
+      const mel2 = [['A5', 1], ['C6', 1], ['Bb5', .5], ['A5', .5], ['F5', 1], ['G5', 1], ['Bb5', 1], ['A5', .5], ['G5', .5], ['E5', 1]];
+      mel2.reduce((x, [n, d]) => (flute(n, T + (8 + x) * b, d * b * .95, .1), x + d), 0);
+      ['F3', 'A3', 'C4', 'F4', 'A4', 'C5', 'F5'].forEach((n, k) => harp(n, T + 16 * b + k * .07, .1));
+      flute('F5', T + 16 * b, 2.5 * b, .12); ['C6', 'F6', 'A6'].forEach((n, k) => chime(n, T + 16.3 * b + k * .12));
+      return 19.5 * b;
+    }
+    ['F3', 'A3', 'C4', 'F4', 'A4'].forEach((n, k) => harp(n, T + 8 * b + k * .07, .1)); flute('F5', T + 8 * b, 2 * b, .12);
+    ['C6', 'F6', 'A6'].forEach((n, k) => chime(n, T + 8.3 * b + k * .12));
+    return 11 * b;
+  }
+
+  /* ---------------- PASODOBLE FALLERO (La mayor, 2/4, 116 bpm) ---------------- */
+  function pasodoble(full) {
+    if (full) return pasodobleFinal();
+    const T0 = ctx().currentTime + .08, b = 60 / 116, e = b / 2;
+    // redoble + subida frigia (Mi-Fa-Sol#-La)
+    for (let i = 0; i < 12; i++) snare(T0 + i * e / 3, .12 + i * .015);
+    [['E4', 0], ['F4', 1], ['G#4', 2], ['A4', 3]].forEach(([n, k]) => trumpet(n, T0 + k * e / 2 + b, e / 2 * .9, .12));
+    const T = T0 + 2 * b;
+    const H = { A: ['A3', 'C#4', 'E4'], D: ['D4', 'F#4', 'A4'], E: ['E3', 'G#3', 'B3', 'D4'] };
+    const R = { A: ['A2', 'E2'], D: ['D2', 'A2'], E: ['E2', 'B2'] };
+    const bars = ['A', 'A', 'D', 'E', 'E', 'E', 'E', 'A'];
+    const mel = [[['E5', 1.5], ['D5', .5], ['C#5', 1], ['B4', 1]], [['A4', 2], ['E4', 2]], [['F#5', 1.5], ['E5', .5], ['D5', 1], ['C#5', 1]], [['B4', 4]],
+                 [['D5', 1.5], ['C#5', .5], ['B4', 1], ['A4', 1]], [['G#4', 2], ['B4', 2]], [['E5', 1.5], ['D5', .5], ['C#5', 1], ['B4', 1]], [['A4', 2]]];
+    const passes = full ? 2 : 1;
+    let t = T;
+    for (let p = 0; p < passes; p++) {
+      bars.forEach((h, i) => {
+        const bt = t + i * 2 * b;
+        tuba(R[h][0], bt, e * .9); tuba(R[h][1], bt + b, e * .9);
+        stab(H[h], bt + e); stab(H[h], bt + b + e);
+        snare(bt + b, .1); castanet(bt + e, .22); if (i % 2) castanet(bt + b + e * .5, .18);
+        let x = 0; mel[i].forEach(([n, d]) => { const nn = p ? n.replace(/\d/, m => +m + 1) : n; trumpet(nn, bt + x * e, d * e * .92, p ? .1 : .13); if (p) trumpet(n, bt + x * e, d * e * .92, .07); x += d; });
+      });
+      t += 16 * b;
+    }
+    // «chan-chan» final
+    const end = t - b;
+    stab(['A3', 'C#4', 'E4', 'A4'], end, .16, .1); tuba('A2', end, .16); kick(end, .6);
+    stab(['A3', 'C#4', 'E4', 'A4'], end + b, .35, .12); tuba('A1', end + b, .35); kick(end + b, .8); crash(end + b, .25);
+    if (full) { // mascletà: petardos que aceleran y terremoto final
+      let tt = end + 1.6, gap = .32;
+      for (let i = 0; i < 26; i++) { pop(tt, .35 + i * .015); tt += gap; gap = Math.max(.045, gap * .88); }
+      [0, .08, .16, .3].forEach((d, i) => { kick(tt + d, 1); pop(tt + d, .9); }); crash(tt + .1, .45); noise(tt, 2.2, { type: 'lowpass', f: 300, vol: .7, curve: 1.6, rev: .3 });
+      return tt - T0 + 2.4;
+    }
+    return end + b - T0 + 1.2;
+  }
+
+
+  /* ---------- FINALES: composiciones distintas desde la primera nota ---------- */
+  function vikingFinal() {            // «Thor»: trueno, coro de cuernos y danza de guerra en 6/8
+    const T = ctx().currentTime + .08, b = 60 / 104, q = b / 3;
+    noise(T, 2.4, { type: 'lowpass', f: 220, vol: .9, curve: 1.3, rev: .5 }); crash(T + .05, .3); kick(T, .7);
+    ['D3', 'A3', 'D4', 'F4'].forEach((n, i) => horn(n, T + .3 + i * .08, 3 * b, .12));
+    const S = T + 3.4 * b;
+    for (let k = 0; k < 24; k++) { const t = S + k * q; if (k % 3 === 0) tom(t, k % 6 ? 100 : 78, .62); else if (k % 3 === 2) tom(t, 140, .32); }
+    for (let k = 0; k < 24; k += 6) kick(S + k * q, .5);
+    drone('D2', S, 8 * b, .06); drone('A2', S, 8 * b, .045);
+    [['D5', 2], ['C5', 1], ['A4', 2], ['C5', 1], ['D5', 2], ['F5', 1], ['E5', 3], ['D5', 2], ['C5', 1], ['A4', 2], ['G4', 1], ['A4', 6]]
+      .reduce((x, [n, d]) => (fiddle(n, S + x * q, d * q * .92, .12), x + d), 0);
+    const E = S + 8 * b;
+    [0, q, 2 * q].forEach(d => tom(E - 3 * q + d, 150, .5));
+    ['D3', 'A3', 'D4', 'A4'].forEach(n => horn(n, E, 3 * b, .13)); crash(E, .28); kick(E, .55); tom(E, 70, .5);
+    [1, 1.66].forEach(x => { kick(E + x * b, .45); tom(E + x * b, 72, .45); });
+    return E - T + 3.6 * b;
+  }
+  function valentineFinal() {         // «Eros»: glissando de arpa y vals en si bemol
+    const T = ctx().currentTime + .08, b = 60 / 132;
+    ['F4', 'G4', 'A4', 'Bb4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'Bb5', 'C6'].forEach((n, k) => harp(n, T + k * .045, .08));
+    ['F6', 'A6', 'C7'].forEach((n, k) => chime(n, T + .6 + k * .1));
+    const S = T + 1.3, prog = [['Bb2', ['D4', 'F4', 'Bb4']], ['G2', ['D4', 'G4', 'Bb4']], ['Eb3', ['Eb4', 'G4', 'Bb4']], ['F2', ['Eb4', 'F4', 'A4']],
+      ['Bb2', ['D4', 'F4', 'Bb4']], ['G2', ['D4', 'G4', 'Bb4']], ['C3', ['E4', 'G4', 'Bb4']], ['F2', ['C4', 'F4', 'A4']]];
+    prog.forEach(([bs, ch], i) => { const t = S + i * 3 * b; tone(F(bs), t, b * .9, { type: 'sine', a: .02, r: .2, vol: .26, rev: .2 }); ch.forEach(n => { harp(n, t + b, .055); harp(n, t + 2 * b, .045); }); });
+    [['D5', 2], ['F5', 1], ['Bb5', 3], ['A5', 1], ['G5', 1], ['F5', 1], ['G5', 3], ['Eb5', 2], ['G5', 1], ['C6', 3], ['Bb5', 1], ['A5', 1], ['G5', 1], ['F5', 3],
+     ['D5', 2], ['F5', 1], ['Bb5', 3], ['C6', 1], ['D6', 1], ['Bb5', 1], ['G5', 3], ['A5', 2], ['G5', 1], ['F5', 3], ['Eb5', 1], ['C5', 1], ['A4', 1], ['F5', 3]]
+      .reduce((x, [n, d]) => (flute(n, S + x * b, d * b * .95, .1), x + d), 0);
+    const E = S + 24 * b;
+    ['Bb3', 'D4', 'F4', 'Bb4', 'D5', 'F5', 'Bb5'].forEach((n, k) => harp(n, E + k * .06, .09));
+    flute('Bb5', E, 4 * b, .11); ['D6', 'F6', 'Bb6'].forEach((n, k) => chime(n, E + .3 + k * .12));
+    return E - T + 4 * b + 1;
+  }
+  function pasodobleFinal() {         // «Fénix»: fanfarria de banda, trío en re mayor y mascletà
+    const T0 = ctx().currentTime + .08, b = 60 / 124, e = b / 2;
+    for (let i = 0; i < 16; i++) tone(70, T0 + i * .05, .08, { type: 'sine', vol: .25 + i * .02, decay: 1 });   // redoble de timbal
+    [['A3', 'E4', 'A4', 'C#5'], ['D4', 'F#4', 'A4', 'D5'], ['E4', 'G#4', 'B4', 'E5']].forEach((ch, i) => { ch.forEach(n => trumpet(n, T0 + .9 + i * b, b * (i === 2 ? 1.6 : .8), .07)); tuba(ch[0].replace(/\d/, m => m - 1), T0 + .9 + i * b, b * .8); });
+    crash(T0 + .9, .2);
+    const T = T0 + .9 + 4 * b;
+    const H = { D: ['D4', 'F#4', 'A4'], A: ['C#4', 'E4', 'G4', 'A4'], G: ['D4', 'G4', 'B4'], E: ['E4', 'G#4', 'B4'] }, R = { D: ['D2', 'A2'], A: ['A2', 'E2'], G: ['G2', 'D3'], E: ['E2', 'B2'] };
+    const bars = ['D', 'D', 'A', 'A', 'G', 'D', 'A', 'D'];
+    const mel = [[['F#5', 1], ['A5', 2], ['F#5', .5], ['E5', .5]], [['D5', 2], ['A4', 2]], [['E5', 1], ['G5', 2], ['E5', .5], ['C#5', .5]], [['A4', 4]],
+                 [['B4', 1], ['D5', 1], ['G5', 1.5], ['F#5', .5]], [['F#5', 1], ['E5', 1], ['D5', 1], ['A4', 1]], [['C#5', 1.5], ['D5', .5], ['E5', 1], ['C#5', 1]], [['D5', 2]]];
+    bars.forEach((h, i) => {
+      const bt = T + i * 2 * b;
+      tuba(R[h][0], bt, e * .9); tuba(R[h][1], bt + b, e * .9); stab(H[h], bt + e); stab(H[h], bt + b + e);
+      snare(bt + b, .11); castanet(bt + e, .24); castanet(bt + b + e * .5, .18); if (i === 0 || i === 4) crash(bt, .14);
+      let x = 0; mel[i].forEach(([n, d]) => { trumpet(n, bt + x * e, d * e * .92, .12); trumpet(n.replace(/\d/, m => m - 1), bt + x * e, d * e * .92, .06); x += d; });
+    });
+    const end = T + 15 * b;
+    stab(['D4', 'F#4', 'A4', 'D5'], end, .16, .1); tuba('D2', end, .16); kick(end, .55);
+    stab(['D4', 'F#4', 'A4', 'D5'], end + b, .35, .12); tuba('D2', end + b, .35); kick(end + b, .75); crash(end + b, .22);
+    let tt = end + 1.5, gap = .3;
+    for (let i = 0; i < 28; i++) { pop(tt, .33 + i * .014); tt += gap; gap = Math.max(.045, gap * .88); }
+    [0, .08, .16, .3].forEach(d => { kick(tt + d, .9); pop(tt + d, .85); }); crash(tt + .1, .4); noise(tt, 2.2, { type: 'lowpass', f: 300, vol: .65, curve: 1.6, rev: .3 });
+    return tt - T0 + 2.4;
+  }
+
+  function stop() { live.forEach(g => { try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .05); } catch (e) {} }); live = []; }
+  return { viking, valentine, pasodoble, stop, unlock: ctx };
+})();
+
 {
+/* ===================== TEMPORADAS ===================== */
+const r5 = x => Math.round(x / 5) * 5, r2 = x => Math.round(x / 2) * 2;
+const SEASONS = [
+ { id: 'adviento', name: 'Adviento de Flexiones', h1: ['ADVIENTO DE', 'FLEXIONES'], start: [2026, 11, 1], days: 24, mode: 'reps',
+   key: 'adviento-flexiones-2026', sub: '1 – 24 de diciembre · 1.000 flexiones', month: 'de diciembre', ambient: 'snow', music: 'xmas',
+   theme: { bg: '#0c2a21', bg2: '#113a2d', glow: '#1a5442', acc: '#e3312b', acc2: '#ff5a4a', door: '#16473a', mut: '#a9c3b7', gold: '#ffd166' } },
+ { id: 'invernal', name: 'Reto Invernal', h1: ['RETO', 'INVERNAL'], start: [2027, 0, 1], days: 30, mode: 'multi',
+   key: 'reto-invernal-2027', sub: '1 – 30 de enero · piernas + flexiones', month: 'de enero', ambient: 'snow', music: 'viking',
+   theme: { bg: '#0a1f30', bg2: '#10304a', glow: '#1d4c70', acc: '#2f86c8', acc2: '#6cc4ff', door: '#143a58', mut: '#a6c2d6', gold: '#ffe08a' },
+   plan(d) {
+     const P = { t: 'Flexiones', n: 30, u: 'reps', push: 1 };
+     if (d % 4 === 0) return [P, { t: 'Estiramientos de piernas', n: 5, u: 'min' }];
+     const it = [P, { t: 'Sentadillas', n: r5(40 + (d - 1) * 110 / 29), u: 'reps' }];
+     if (d % 2) it.push({ t: 'Zancadas (total)', n: r2(20 + (d - 1) * 40 / 29), u: 'reps' });
+     return it;
+   } },
+ { id: 'sanvalentin', name: 'San Valentín Workout', h1: ['SAN VALENTÍN', 'WORKOUT'], start: [2027, 1, 1], days: 14, mode: 'multi',
+   key: 'san-valentin-2027', sub: '1 – 14 de febrero · abdomen + flexiones', month: 'de febrero', ambient: 'hearts', music: 'valentine',
+   theme: { bg: '#2a0b1a', bg2: '#3d1128', glow: '#6a1d43', acc: '#e8346a', acc2: '#ff7aa2', door: '#4a1631', mut: '#e0aec4', gold: '#ffd1dc' },
+   plan(d) {
+     if (d === 14) return [{ t: 'Duelo: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Plancha', n: 160, u: 'seg' }];
+     const it = [{ t: 'Flexiones', n: 14 + (d - 1) * 2, u: 'reps', push: 1 }, { t: 'Plancha', n: 30 + (d - 1) * 10, u: 'seg' }];
+     if (d % 3 === 0) it.push({ t: 'Abdominales 2×14', n: 28, u: 'reps' });
+     return it;
+   } },
+ { id: 'fallas', name: 'A Fallas on Fire', h1: ['A FALLAS', 'ON FIRE'], start: [2027, 2, 1], days: 19, mode: 'multi',
+   key: 'fallas-on-fire-2027', sub: '1 – 19 de marzo · mascletà diaria', month: 'de marzo', ambient: 'embers', music: 'pasodoble',
+   theme: { bg: '#24100a', bg2: '#3a180c', glow: '#6e2a10', acc: '#ff6a1a', acc2: '#ffa24a', door: '#4a2010', mut: '#e6b89a', gold: '#ffd166' },
+   plan(d) {
+     if (d === 19) return [{ t: 'Cremà: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Burpees', n: 30, u: 'reps' }, { t: 'Sentadillas con salto', n: 40, u: 'reps' }];
+     if (d % 5 === 0) return [{ t: 'Flexiones', n: 20, u: 'reps', push: 1 }, { t: 'Estiramientos', n: 5, u: 'min' }];
+     return [{ t: 'Flexiones', n: Math.round(20 + (d - 1) * 20 / 17), u: 'reps', push: 1 },
+             { t: 'Burpees', n: Math.round(8 + (d - 1) * 22 / 17), u: 'reps' },
+             { t: 'Sentadillas con salto', n: Math.round(15 + (d - 1) * 25 / 17), u: 'reps' }];
+   } },
+];
+const H = (img, day, name, quote, anim, bg, fx, extra = {}) => ({ img, day, name, quote, anim, bg, fx, ...extra });
+SEASONS[1].heroes = [
+ H('bjorn', 3, 'BJORN IRONSIDE', '¡Día 3 y ya hueles a batalla! Piernas firmes, escudo arriba.', 'impact', '#3a7bd5', '¡KRAK!'),
+ H('lagertha', 6, 'LAGERTHA', 'Seis días. Una escudera nunca se salta la sentadilla.', 'kiai', '#2fbf71', '¡ZAS!'),
+ H('heimdall', 9, 'HEIMDALL', 'Te veo desde el puente: nueve días sin fallar.', 'impact', '#e2a23c', '¡TUUU!'),
+ H('tyr', 12, 'TYR', 'El valor se entrena. Doce días lo demuestran.', 'kiai', '#c8352c', '¡CLANG!'),
+ H('ullr', 15, 'ULLR', 'Mitad del invierno. Tus piernas ya esquían solas.', 'kiai', '#4fb3e8', '¡FIUUU!'),
+ H('freya', 18, 'FREYA', 'Las valquirias te han visto. Dieciocho días de gloria.', 'impact', '#2e8a7a', '¡VALHALLA!'),
+ H('ragnar', 21, 'RAGNAR LODBROK', 'Veintiún días. Ningún rey llegó tan lejos sin sudar.', 'impact', '#ff8a00', '¡SKÅL!'),
+ H('skadi', 24, 'SKADI', 'La nieve cruje bajo tus pies. Veinticuatro días.', 'kiai', '#7fb7e0', '¡ZIUUM!'),
+ H('odin', 27, 'ODÍN', 'Lo veo todo, incluso con un ojo: veintisiete días.', 'kiai', '#7b4bd6', '¡HUGIN!'),
+ H('thor', 30, 'THOR', 'Treinta días. Tus piernas truenan. ¡Por Asgard!', 'final', '#0a1f30', '¡POR ASGARD!'),
+];
+SEASONS[2].heroes = [
+ H('psique', 2, 'PSIQUE', 'Primera prueba superada. El amor propio también se entrena.', 'kiai', '#c6a0f0', '¡AMOR!'),
+ H('orfeo', 4, 'ORFEO', 'Cuatro días. No mires atrás: sigue bajando y subiendo.', 'impact', '#5a8ac6', '¡LA-LA!'),
+ H('perseo', 6, 'PERSEO', 'Seis días. Ni Medusa podría pararte.', 'kiai', '#3a7bd5', '¡ZAS!'),
+ H('ares', 8, 'ARES', 'Ocho días. Hasta el dios de la guerra suda la plancha.', 'impact', '#e3312b', '¡BOOM!'),
+ H('atalanta', 10, 'ATALANTA', 'Diez días. ¿Me ganarías a la carrera?', 'kiai', '#2fbf71', '¡FIUUU!'),
+ H('afrodita', 12, 'AFRODITA', 'Doce días. Ese abdomen es una obra de arte.', 'impact', '#f36b9a', '¡MUAC!'),
+ H('eros', 14, 'EROS', 'Día 14: flechazo. ¡Feliz San Valentín, campeón!', 'final', '#2a0b1a', '¡FLECHAZO!'),
+];
+SEASONS[3].heroes = [
+ H('tioporra', 2, 'EL TÍO DE LA PORRA', '¡Ya es Fallas! Que suene el bombo y empiece la mascletà.', 'impact', '#e3312b', '¡POM-POM!'),
+ H('pirotecnico', 5, 'EL PIROTÉCNICO', 'Cinco días. Tú pones el ritmo, yo pongo la pólvora.', 'kiai', '#2f5fa8', '¡PAM!'),
+ H('hefesto', 7, 'HEFESTO', 'Siete días en la forja. Ese cuerpo ya es de hierro.', 'impact', '#ff8a00', '¡CLANG!'),
+ H('fallera', 10, 'LA FALLERA MAYOR', 'Diez días. ¡Qué arte tienes, fallero!', 'kiai', '#f36b9a', '¡OLÉ!'),
+ H('prometeo', 12, 'PROMETEO', 'Doce días. Has robado el fuego: ahora no lo apagues.', 'impact', '#d2521c', '¡FUEGO!'),
+ H('ninot', 15, 'EL NINOT INDULTAT', 'Día de la plantà: este ninot se salva gracias a ti.', 'kiai', '#2fbf71', '¡INDULTAT!'),
+ H('santjosep', 17, 'SANT JOSEP', 'Diecisiete días bien trabajados. Obra de buen carpintero.', 'impact', '#c8902e', '¡TOC-TOC!'),
+ H('fenix', 19, 'EL FÉNIX', 'Cremà. Ardes y vuelves a nacer más fuerte.', 'final', '#24100a', '¡CREMÀ!'),
+];
+
+/* ===================== ESTADO Y FECHAS ===================== */
+SEASONS[0].heroes = [
+ {at:50,img:'hemsworth',name:'BILL «THE KID» TIMMONS',quote:'El novato del equipo ya ha entrado en calor. ¡Sigue así!',anim:'impact',bg:'#2fbf71',fx:'¡BANG!'},
+ {at:100,img:'couture',name:'TOLL ROAD',quote:'Cien flexiones. Ahora sí que tienes orejas de luchador.',anim:'impact',bg:'#e3312b',fx:'¡CRUNCH!'},
+ {at:150,img:'adkins',name:'HECTOR',quote:'150. No me mires así: todavía no has visto nada.',anim:'kiai',bg:'#3a7bd5',fx:'¡WHAM!'},
+ {at:250,img:'crews',name:'HALE CAESAR',quote:'¡250! Esos brazos ya hacen ruido.',anim:'impact',bg:'#e3312b',fx:'¡BOOM!'},
+ {at:300,img:'li',name:'YIN YANG',quote:'Poco a poco, sin prisa. 300 y la técnica intacta.',anim:'kiai',bg:'#7b4bd6',fx:'¡HIYAA!'},
+ {at:400,img:'lundgren',name:'GUNNAR JENSEN',quote:'400. Hasta yo empiezo a respetarte.',anim:'impact',bg:'#3a7bd5',fx:'¡KRAK!'},
+ {at:500,img:'vandamme',name:'JEAN VILAIN',quote:'¿La mitad ya? Esto no me lo esperaba.',anim:'kiai',bg:'#7b4bd6',fx:'¡KIAAA!',glint:1},
+ {at:600,img:'willis',name:'CHURCH',quote:'600. Te estoy vigilando. Y me gusta lo que veo.',anim:'impact',bg:'#ff8a00',fx:'¡BLAM!'},
+ {at:650,img:'schwarzenegger',name:'TRENCH',quote:'650. Volverás mañana, y lo sabes.',anim:'impact',bg:'#2fbf71',fx:'¡KABOOM!'},
+ {at:700,img:'norris',name:'BOOKER',quote:'700. El suelo ya te tiene miedo.',anim:'kiai',bg:'#e3312b',fx:'¡POW!'},
+ {at:800,img:'statham',name:'LEE CHRISTMAS',quote:'800. Navidad está a la vuelta de la esquina, y yo también.',anim:'kiai',bg:'#3a7bd5',fx:'¡ZAS!'},
+ {at:900,img:'stallone',name:'BARNEY ROSS',quote:'900. Bienvenido a los Mercenarios. Solo queda uno.',anim:'impact',bg:'#ff8a00',fx:'¡BOOM!'},
+ {at:1000,img:'mcclane',name:'McCLANE',quote:'1.000 flexiones, en camiseta y en Nochebuena. ¡Feliz Navidad, héroe!',anim:'final',bg:'#06140f',fx:'¡FELIZ NAVIDAD!'}
+];
 const REPS=[20,50,10,30,60,20,40,20,70,30,20,60,20,80,30,40,20,60,30,100,30,60,20,80];
 const TOTAL=REPS.reduce((a,b)=>a+b,0);
-const KEY='adviento-flexiones-2026';
 const C=540.35;
-let done=new Set();
-let db=null,ref=null,saving=false;
-
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))v.forEach(d=>{if(d>=1&&d<=24)done.add(d)})}catch(e){}}
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}}
-
-const now=new Date();
-const YEAR=2026;
-const inDec=now.getFullYear()===YEAR&&now.getMonth()===11;
-const TODAY=inDec?Math.min(now.getDate(),25):(now<new Date(YEAR,11,1)?0:25);
-
 const fmt=n=>n.toLocaleString('es-ES');
-const sumDone=()=>[...done].reduce((a,d)=>a+REPS[d-1],0);
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function streak(){
-  let s=0,d=Math.min(TODAY,24);
-  if(d>=1&&!done.has(d))d--;
-  while(d>=1&&done.has(d)){s++;d--}
-  return s;
+// fecha de hoy (en GitHub Pages se puede simular con ?hoy=AAAA-MM-DD para probar)
+const NOW=(()=>{try{const q=new URLSearchParams(location.search).get('hoy');if(q){const [y,m,d]=q.split('-').map(Number);return new Date(y,m-1,d)}}catch(e){}const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
+const dayIdx=s=>{const st=new Date(s.start[0],s.start[1],s.start[2]);const k=Math.round((NOW-st)/864e5)+1;return k<1?0:Math.min(k,s.days+1)};
+const store={get(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v}catch(e){return def}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// progreso de cada temporada
+const ST={};
+SEASONS.forEach(s=>{
+ if(s.mode==='reps'){const v=store.get(s.key,[]);ST[s.id]={done:new Set(Array.isArray(v)?v.filter(d=>d>=1&&d<=s.days):[])}}
+ else{const v=store.get(s.key,{});ST[s.id]={items:v.items||{},max:v.max||{}}}
+ ST[s.id].seen=new Set(store.get(s.key+'-heroes',[]));
+});
+function save(s){const st=ST[s.id];if(s.mode==='reps')store.set(s.key,[...st.done]);else store.set(s.key,{items:st.items,max:st.max});store.set(s.key+'-heroes',[...st.seen])}
+const itemsOf=(s,d)=>s.mode==='reps'?[{t:'Flexiones',n:REPS[d-1],u:'reps',push:1}]:s.plan(d);
+const doneItems=(s,d)=>s.mode==='reps'?(ST[s.id].done.has(d)?[0]:[]):(ST[s.id].items[d]||[]);
+const dayDone=(s,d)=>s.mode==='reps'?ST[s.id].done.has(d):doneItems(s,d).length>=itemsOf(s,d).length;
+const daysDone=s=>{let n=0;for(let d=1;d<=s.days;d++)if(dayDone(s,d))n++;return n};
+const advReps=()=>[...ST.adviento.done].reduce((a,d)=>a+REPS[d-1],0);
+function seasonPush(s){
+ if(s.mode==='reps')return advReps();
+ let n=0;for(let d=1;d<=s.days;d++){const it=itemsOf(s,d),dn=doneItems(s,d);it.forEach((x,i)=>{if(x.push&&dn.includes(i))n+=x.u==='max'?(+ST[s.id].max[d]||0):x.n})}
+ return n;
 }
+const lifetime=()=>SEASONS.reduce((a,s)=>a+seasonPush(s),0);
+function progress(s){ // fracción de la temporada
+ if(s.mode==='reps')return advReps()/TOTAL;
+ let t=0,k=0;for(let d=1;d<=s.days;d++){t+=itemsOf(s,d).length;k+=doneItems(s,d).length}return t?k/t:0;
+}
+const heroMetric=s=>s.mode==='reps'?advReps():daysDone(s);
+const heroNeed=h=>h.at??h.day;
+function streak(s){const T=dayIdx(s);let d=Math.min(T,s.days),n=0;if(d>=1&&!dayDone(s,d))d--;while(d>=1&&dayDone(s,d)){n++;d--}return n}
 
-function message(pct,isDone,reps){
-  if(TODAY===0)return 'Calienta motores: el 1 de diciembre empieza el reto.';
-  if(TODAY>24)return pct>=1?'Reto completado. 1.000 flexiones. Eres una máquina.':'El reto ha terminado, pero aún puedes marcar los días que te faltan.';
-  if(isDone){
-    if(pct>=1)return '¡1.000 FLEXIONES! Reto completado. Feliz Navidad, campeón.';
-    if(pct>=.75)return 'Ya ves la meta. Mañana, otra puerta más.';
-    if(pct>=.5)return 'Pasado el ecuador. Esto ya no lo para nadie.';
-    if(pct>=.25)return 'Hecho. Cada puerta abierta es pecho y brazos ganados.';
-    return 'Hecho. Así se empieza: un día cada vez.';
-  }
+// temporada visible: la que toca por fecha (o la elegida a mano en esta sesión)
+const byDate=()=>{for(const s of SEASONS){if(dayIdx(s)<=s.days)return s}return SEASONS[SEASONS.length-1]};
+let S=byDate();
+try{const k=sessionStorage.getItem('sel');const f=SEASONS.find(x=>x.id===k);if(f)S=f}catch(e){}
+let TODAY=dayIdx(S);
+
+/* ===================== PINTAR ===================== */
+function applyTheme(){
+ const t=S.theme,r=document.documentElement.style;
+ r.setProperty('--bg',t.bg);r.setProperty('--bg2',t.bg2);r.setProperty('--glow',t.glow);r.setProperty('--red',t.acc);r.setProperty('--red2',t.acc2);
+ r.setProperty('--door',t.door);r.setProperty('--mut',t.mut);r.setProperty('--gold',t.gold);
+ document.querySelector('meta[name=theme-color]').setAttribute('content',t.bg);
+ document.body.dataset.s=S.id;
+ $('h1').innerHTML=`${S.h1[0]} <span>${S.h1[1]}</span>`;$('sub').textContent=S.sub;
+ $('h1h').innerHTML=`TUS <span>HÉROES</span>`;
+ document.title=S.name;
+}
+function renderChips(){
+ $('chips').innerHTML=SEASONS.map(s=>{const st=dayIdx(s),dn=daysDone(s)===s.days;
+  const tag=dn?'✓':st===0?'Pronto':st>s.days?'Fin':'Ahora';
+  return `<button type="button" class="chip ${s===S?'on':''}" data-s="${s.id}"><b>${esc(s.name.replace(' de Flexiones','').replace(' Workout',''))}</b><small>${tag}</small></button>`}).join('');
+}
+function message(pct,ok,it){
+ if(TODAY===0)return S.mode==='reps'?'Calienta motores: el 1 de diciembre empieza el reto.':`Empieza el día 1 ${S.month}. Mientras, mantén 20 flexiones al día.`;
+ if(TODAY>S.days){
+  if(S.id==='adviento')return pct>=1?'Reto completado. Semana del turrón: 20 flexiones al día si te apetece. El 1 de enero, Reto Invernal.':'El Adviento ha terminado, pero aún puedes marcar los días que te faltan.';
+  return pct>=1?'Temporada completada. Tus héroes te esperan en la pestaña de al lado.':'La temporada ha terminado; aún puedes marcar los días que te faltan.';
+ }
+ if(ok){
+  if(pct>=1)return S.id==='adviento'?'¡1.000 FLEXIONES! Reto completado. Feliz Navidad, campeón.':'¡Temporada completada! Eres una leyenda.';
+  if(pct>=.75)return 'Ya ves la meta. Mañana, otro día más.';
+  if(pct>=.5)return 'Pasado el ecuador. Esto ya no lo para nadie.';
+  if(pct>=.25)return 'Hecho. Cada día suma.';
+  return 'Hecho. Así se empieza: un día cada vez.';
+ }
+ if(S.mode==='reps'){const reps=it[0].n;
   if(reps>=80)return 'Día duro. Divídelo en series de 20 y a por ello.';
   if(reps>=50)return 'Hoy toca apretar. Series de 10–15 con descanso corto.';
   if(reps<=20)return 'Día ligero: termínalo en dos minutos y márcalo.';
-  return 'Tú puedes. Hazlas bien, pecho al suelo.';
+  return 'Tú puedes. Hazlas bien, pecho al suelo.';}
+ if(it.some(x=>x.u==='max'))return '¡Día de prueba! Calienta bien y da todo lo que tengas.';
+ if(it.some(x=>x.u==='min'))return 'Día de descarga: flexiones de mantenimiento y estirar.';
+ return {invernal:'Piernas de vikingo: baja profundo, sube con fuerza.',sanvalentin:'Abdomen firme, espalda recta. Respira en la plancha.',fallas:'¡Mascletà! Explosivo y sin pausa: que retumbe el suelo.'}[S.id]||'¡Vamos!';
 }
-
+const unitTxt=x=>x.u==='seg'?`${x.n} s`:x.u==='min'?`${x.n} min`:x.u==='max'?'Máx.':`${x.n}`;
+function itemList(d){
+ const it=itemsOf(S,d),dn=doneItems(S,d);
+ return `<div class="items">${it.map((x,i)=>{const ok=dn.includes(i);
+  if(x.u==='max'){const v=ST[S.id].max[d]||'';return `<div class="item max ${ok?'ok':''}"><span class="ck">${ok?'✓':''}</span><span class="it"><b>${esc(x.t)}</b><small>${ok?'Registrado: '+v+' flexiones':'Escribe cuántas hiciste seguidas'}</small></span><span class="mx"><input type="number" inputmode="numeric" min="1" max="999" value="${v}" id="mx${d}" aria-label="Flexiones seguidas"><button type="button" data-max="${d}" data-i="${i}">OK</button></span></div>`}
+  return `<button type="button" class="item ${ok?'ok':''}" data-d="${d}" data-i="${i}"><span class="ck">${ok?'✓':''}</span><span class="it"><b>${unitTxt(x)}</b> ${esc(x.t.toLowerCase())}</span></button>`}).join('')}</div>`;
+}
 function renderToday(){
-  const el=document.getElementById('today');
-  const pct=sumDone()/TOTAL;
-  if(TODAY<1||TODAY>24){
-    el.innerHTML=`<div class="lbl">${TODAY<1?'Empieza el 1 de diciembre':'Reto de Adviento'}</div><div class="reps">${fmt(sumDone())}<small>hechas</small></div><p class="msg">${message(pct,false,0)}</p>`;
-    return;
-  }
-  const r=REPS[TODAY-1],ok=done.has(TODAY);
-  el.innerHTML=`<div class="lbl">HOY · ${TODAY} DE DICIEMBRE</div>
-  <div class="reps">${r}<small>flexiones</small></div>
-  <p class="msg">${message(pct,ok,r)}</p>
+ const el=$('today'),pct=progress(S);
+ if(TODAY<1||TODAY>S.days){
+  const lbl=TODAY<1?(S.mode==='reps'?'Empieza el 1 de diciembre':`Empieza el 1 ${S.month}`):S.name;
+  el.innerHTML=`<div class="lbl">${esc(lbl)}</div><div class="reps">${fmt(seasonPush(S))}<small>flexiones</small></div><p class="msg">${message(pct,false,[])}</p>`;return}
+ const it=itemsOf(S,TODAY),ok=dayDone(S,TODAY);
+ if(S.mode==='reps'){
+  el.innerHTML=`<div class="lbl">HOY · ${TODAY} DE DICIEMBRE</div><div class="reps">${it[0].n}<small>flexiones</small></div><p class="msg">${message(pct,ok,it)}</p>
   <button class="btn ${ok?'done':''}" id="go">${ok?'✓ Hecho hoy':'¡Hechas! Marcar día '+TODAY}</button>`;
-  document.getElementById('go').onclick=()=>{ok?ask(TODAY):toggle(TODAY,true)};
+  $('go').onclick=()=>{ok?ask(TODAY):toggleAdv(TODAY,true)};return}
+ el.innerHTML=`<div class="lbl">HOY · DÍA ${TODAY} · ${TODAY} ${S.month.replace('de ','DE ').toUpperCase()}</div><p class="msg">${message(pct,ok,it)}</p>${itemList(TODAY)}${ok?'<div class="okday">✓ Día completado</div>':''}`;
 }
-
+function doorTxt(d){const it=itemsOf(S,d);if(S.mode==='reps')return it[0].n+' reps';const m=it.find(x=>x.u==='max');if(m)return 'PRUEBA';if(it.some(x=>x.u==='min'))return 'descarga';return it.length+' ejerc.'}
 function renderGrid(){
-  const g=document.getElementById('grid');
-  g.innerHTML=REPS.map((r,i)=>{
-    const d=i+1,ok=done.has(d),lock=d>TODAY,miss=!ok&&d<TODAY;
-    const cls=['door',ok?'ok':'',d===TODAY&&!ok?'now':'',miss?'miss':'',lock?'lock':''].join(' ');
-    return `<button class="${cls}" data-d="${d}" ${lock?'aria-disabled="true"':''} aria-label="Día ${d}, ${r} flexiones${ok?', hecho':''}"><span class="n">${d}</span><span class="r">${r} reps</span></button>`;
-  }).join('');
+ $('grid').innerHTML=Array.from({length:S.days},(_,i)=>{const d=i+1,ok=dayDone(S,d),part=!ok&&doneItems(S,d).length>0,lock=d>TODAY,miss=!ok&&d<TODAY;
+  const cls=['door',ok?'ok':'',part?'part':'',d===TODAY&&!ok?'now':'',miss?'miss':'',lock?'lock':''].join(' ');
+  return `<button class="${cls}" data-d="${d}" ${lock?'aria-disabled="true"':''} aria-label="Día ${d}${ok?', hecho':''}"><span class="n">${d}</span><span class="r">${doorTxt(d)}</span></button>`}).join('');
 }
-
 function render(){
-  const s=sumDone(),pct=s/TOTAL;
-  document.getElementById('done').textContent=fmt(s);
-  document.getElementById('left').textContent=s>=TOTAL?'¡Reto completado!':'Faltan '+fmt(TOTAL-s);
-  document.getElementById('arc').style.strokeDashoffset=C*(1-pct);
-  document.getElementById('sDays').textContent=done.size+'/24';
-  document.getElementById('sStreak').textContent=streak();
-  document.getElementById('sPct').textContent=Math.round(pct*100)+'%';
-  renderToday();renderGrid();renderHeroes();if(typeof renderTeaser==='function')renderTeaser();
+ TODAY=dayIdx(S);
+ const pct=progress(S);
+ if(S.mode==='reps'){const s=advReps();$('done').textContent=fmt(s);$('of').textContent='de 1.000 flexiones';$('left').textContent=s>=TOTAL?'¡Reto completado!':'Faltan '+fmt(TOTAL-s)}
+ else{const n=daysDone(S);$('done').textContent=n;$('of').textContent=`de ${S.days} días`;$('left').textContent=n>=S.days?'¡Temporada completada!':`Faltan ${S.days-n} días`}
+ $('arc').style.strokeDashoffset=C*(1-Math.min(1,pct));
+ $('sDays').textContent=daysDone(S)+'/'+S.days;$('sStreak').textContent=streak(S);$('sLife').textContent=fmt(lifetime());
+ renderChips();renderToday();renderGrid();renderHeroes();renderTeaser();
 }
 
-let pending=null;
-const sheet=document.getElementById('sheet');
-function ask(d){
-  pending=d;
-  const ok=done.has(d);
-  document.getElementById('shT').textContent=ok?'¿Desmarcar el día '+d+'?':'¿Marcar el día '+d+'?';
-  document.getElementById('shP').textContent=ok?'Se restarán '+REPS[d-1]+' flexiones del total.':'Confirmas que hiciste las '+REPS[d-1]+' flexiones del día '+d+'.';
-  document.getElementById('shYes').textContent=ok?'Desmarcar':'¡Hechas!';
-  sheet.classList.add('on');
-}
-document.getElementById('shNo').onclick=()=>sheet.classList.remove('on');
+/* ===================== MARCAR ===================== */
+let pending=null;const sheet=$('sheet');
+function ask(d){pending=d;const ok=ST.adviento.done.has(d);
+ $('shT').textContent=ok?'¿Desmarcar el día '+d+'?':'¿Marcar el día '+d+'?';
+ $('shP').textContent=ok?'Se restarán '+REPS[d-1]+' flexiones del total.':'Confirmas que hiciste las '+REPS[d-1]+' flexiones del día '+d+'.';
+ $('shYes').textContent=ok?'Desmarcar':'¡Hechas!';$('shBody').innerHTML='';$('shRow').hidden=false;sheet.classList.add('on')}
+function openDay(d){pending=d;$('shT').textContent='Día '+d;$('shP').textContent='Marca lo que hiciste ese día.';$('shBody').innerHTML=itemList(d);$('shRow').hidden=true;sheet.classList.add('on')}
+$('shNo').onclick=()=>sheet.classList.remove('on');$('shClose').onclick=()=>sheet.classList.remove('on');
 sheet.onclick=e=>{if(e.target===sheet)sheet.classList.remove('on')};
-document.getElementById('shYes').onclick=()=>{sheet.classList.remove('on');if(pending)toggle(pending,!done.has(pending))};
-
-document.getElementById('grid').onclick=e=>{
-  const b=e.target.closest('.door');if(!b)return;
-  const d=+b.dataset.d;if(d>TODAY)return;
-  if(d===TODAY&&!done.has(d))toggle(d,true);else ask(d);
-};
-
-function toggle(d,on){
-  if(on)done.add(d);else done.delete(d);
-  saveLocal();render();if(on){audio();const before=seen.size;checkHeroes(true);if(seen.size===before)dayDing()}
-  if(on){burst(sumDone()>=TOTAL?260:110);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
+$('shYes').onclick=()=>{sheet.classList.remove('on');if(pending)toggleAdv(pending,!ST.adviento.done.has(pending))};
+$('grid').onclick=e=>{const b=e.target.closest('.door');if(!b)return;const d=+b.dataset.d;if(d>TODAY)return;
+ if(S.mode==='reps'){if(d===TODAY&&!ST.adviento.done.has(d))toggleAdv(d,true);else ask(d)}else openDay(d)};
+function celebrate(wasDone,isDone){
+ unlockAudio();const before=ST[S.id].seen.size;checkHeroes(true);
+ if(ST[S.id].seen.size===before){isDone&&!wasDone?(burst(progress(S)>=1?260:120),dayDing()):tick1()}
+ try{navigator.vibrate&&navigator.vibrate(isDone?40:15)}catch(e){}
 }
+function toggleAdv(d,on){const st=ST.adviento;if(on)st.done.add(d);else st.done.delete(d);save(S);render();if(on)celebrate(false,true)}
+function toggleItem(d,i){
+ const st=ST[S.id],a=new Set(st.items[d]||[]),was=dayDone(S,d);
+ a.has(i)?a.delete(i):a.add(i);st.items[d]=[...a];save(S);
+ const now=dayDone(S,d);render();if(sheet.classList.contains('on'))$('shBody').innerHTML=itemList(d);
+ if(a.has(i))celebrate(was,now);
+}
+function setMax(d,i){
+ const v=Math.max(0,Math.min(999,parseInt($('mx'+d).value,10)||0));if(!v)return;
+ const st=ST[S.id],a=new Set(st.items[d]||[]),was=dayDone(S,d);st.max[d]=v;a.add(i);st.items[d]=[...a];save(S);
+ const now=dayDone(S,d);render();if(sheet.classList.contains('on'))$('shBody').innerHTML=itemList(d);celebrate(was,now);
+}
+document.addEventListener('click',e=>{
+ const it=e.target.closest('button.item');if(it){toggleItem(+it.dataset.d,+it.dataset.i);return}
+ const mx=e.target.closest('[data-max]');if(mx){setMax(+mx.dataset.max,+mx.dataset.i);return}
+ const ch=e.target.closest('.chip');if(ch){const f=SEASONS.find(x=>x.id===ch.dataset.s);if(f&&f!==S){S=f;try{sessionStorage.setItem('sel',S.id)}catch(_){}applyTheme();ambientInit();render();$('p0').scrollTo({top:0})}}
+});
 
-/* confeti */
-const fx=document.getElementById('fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
+/* ===================== EFECTOS VISUALES ===================== */
+const fx=$('fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function size(c){c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio}
-function burst(n){
-  if(reduce)return;size(fx);
-  const cols=['#e3312b','#ffd166','#f6f3ec','#2fbf71','#ff6b57'];
-  for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:Math.random()*7+4,c:cols[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.4,l:110+Math.random()*40});
-  if(!fxOn){fxOn=true;requestAnimationFrame(tick)}
-}
-function tick(){
-  const k=devicePixelRatio;fc.clearRect(0,0,fx.width,fx.height);
-  parts=parts.filter(p=>p.l-->0);
-  for(const p of parts){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;fc.save();fc.translate(p.x*k,p.y*k);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.s*k/2,-p.s*k/4,p.s*k,p.s*k/2);fc.restore()}
-  if(parts.length)requestAnimationFrame(tick);else{fxOn=false;fc.clearRect(0,0,fx.width,fx.height)}
-}
+function burst(n){if(reduce)return;size(fx);const cols=[S.theme.acc,S.theme.gold,'#f6f3ec',S.theme.acc2,'#2fbf71'];
+ for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:Math.random()*7+4,c:cols[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.4,l:110+Math.random()*40});
+ if(!fxOn){fxOn=true;requestAnimationFrame(tick)}}
+function tick(){const k=devicePixelRatio;fc.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.l-->0);
+ for(const p of parts){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;fc.save();fc.translate(p.x*k,p.y*k);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.s*k/2,-p.s*k/4,p.s*k,p.s*k/2);fc.restore()}
+ if(parts.length)requestAnimationFrame(tick);else{fxOn=false;fc.clearRect(0,0,fx.width,fx.height)}}
+// ambiente: nieve, corazones o pavesas
+const sn=$('snow'),sc=sn.getContext('2d');let flakes=[],ambOn=false;
+function ambientInit(){size(sn);const m=S.ambient;flakes=Array.from({length:m==='snow'?60:34},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.6,v:(Math.random()*.6+.25)*(m==='embers'?-1:1),w:Math.random()*6.28}));if(!ambOn&&!reduce){ambOn=true;ambient()}}
+function heart(x,y,r){sc.beginPath();sc.moveTo(x,y+r*.9);sc.bezierCurveTo(x-r*2,y-r*.6,x-r*.8,y-r*2,x,y-r*.7);sc.bezierCurveTo(x+r*.8,y-r*2,x+r*2,y-r*.6,x,y+r*.9);sc.fill()}
+function ambient(){const k=devicePixelRatio,m=S.ambient;sc.clearRect(0,0,sn.width,sn.height);
+ sc.fillStyle=m==='snow'?'rgba(255,255,255,.75)':m==='hearts'?'rgba(255,140,175,.55)':'rgba(255,150,60,.8)';
+ for(const f of flakes){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.3;if(f.y>innerHeight+6){f.y=-6;f.x=Math.random()*innerWidth}if(f.y<-6){f.y=innerHeight+6;f.x=Math.random()*innerWidth}
+  if(m==='hearts')heart(f.x*k,f.y*k,(f.r+1.6)*k);else{sc.beginPath();sc.arc(f.x*k,f.y*k,f.r*k*(m==='embers'?.8:1),0,6.283);sc.fill()}}
+ requestAnimationFrame(ambient)}
+addEventListener('resize',()=>{size(sn)});
 
-/* nieve */
-const sn=document.getElementById('snow'),sc=sn.getContext('2d');let flakes=[];
-function snowInit(){size(sn);flakes=Array.from({length:60},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.6,v:Math.random()*.6+.25,w:Math.random()*6.28}))}
-function snow(){
-  const k=devicePixelRatio;sc.clearRect(0,0,sn.width,sn.height);sc.fillStyle='rgba(255,255,255,.75)';
-  for(const f of flakes){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.3;if(f.y>innerHeight+4){f.y=-4;f.x=Math.random()*innerWidth}sc.beginPath();sc.arc(f.x*k,f.y*k,f.r*k,0,6.283);sc.fill()}
-  requestAnimationFrame(snow);
-}
-if(!reduce){snowInit();snow();addEventListener('resize',snowInit)}
-
-/* PWA: funciona sin conexión */
-if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if(!standalone)document.getElementById('sync').textContent='Consejo: en Safari pulsa Compartir → «Añadir a pantalla de inicio».';
-const startDay=new Date().getDate();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().getDate()!==startDay)location.reload()});
-/* HÉROES (personajes de Luis) */
-const HEROES=[
- {at:50,img:'hemsworth',name:'BILL «THE KID» TIMMONS',actor:'Hemsworth',quote:'El novato del equipo ya ha entrado en calor. ¡Sigue así!',anim:'impact',bg:'#2fbf71',fx:'¡BANG!'},
- {at:100,img:'couture',name:'TOLL ROAD',actor:'Couture',quote:'Cien flexiones. Ahora sí que tienes orejas de luchador.',anim:'impact',bg:'#e3312b',fx:'¡CRUNCH!'},
- {at:150,img:'adkins',name:'HECTOR',actor:'Adkins',quote:'150. No me mires así: todavía no has visto nada.',anim:'kiai',bg:'#3a7bd5',fx:'¡WHAM!'},
- {at:250,img:'crews',name:'HALE CAESAR',actor:'Crews',quote:'¡250! Esos brazos ya hacen ruido.',anim:'impact',bg:'#e3312b',fx:'¡BOOM!'},
- {at:300,img:'li',name:'YIN YANG',actor:'Li',quote:'Poco a poco, sin prisa. 300 y la técnica intacta.',anim:'kiai',bg:'#7b4bd6',fx:'¡HIYAA!'},
- {at:400,img:'lundgren',name:'GUNNAR JENSEN',actor:'Lundgren',quote:'400. Hasta yo empiezo a respetarte.',anim:'impact',bg:'#3a7bd5',fx:'¡KRAK!'},
- {at:500,img:'vandamme',name:'JEAN VILAIN',actor:'Van Damme',quote:'¿La mitad ya? Esto no me lo esperaba.',anim:'kiai',bg:'#7b4bd6',fx:'¡KIAAA!',glint:1},
- {at:600,img:'willis',name:'CHURCH',actor:'Willis',quote:'600. Te estoy vigilando. Y me gusta lo que veo.',anim:'impact',bg:'#ff8a00',fx:'¡BLAM!'},
- {at:650,img:'schwarzenegger',name:'TRENCH',actor:'Schwarzenegger',quote:'650. Volverás mañana, y lo sabes.',anim:'impact',bg:'#2fbf71',fx:'¡KABOOM!'},
- {at:700,img:'norris',name:'BOOKER',actor:'Norris',quote:'700. El suelo ya te tiene miedo.',anim:'kiai',bg:'#e3312b',fx:'¡POW!'},
- {at:800,img:'statham',name:'LEE CHRISTMAS',actor:'Statham',quote:'800. Navidad está a la vuelta de la esquina, y yo también.',anim:'kiai',bg:'#3a7bd5',fx:'¡ZAS!'},
- {at:900,img:'stallone',name:'BARNEY ROSS',actor:'Stallone',quote:'900. Bienvenido a los Mercenarios. Solo queda uno.',anim:'impact',bg:'#ff8a00',fx:'¡BOOM!'},
- {at:1000,img:'mcclane',name:'McCLANE',actor:'',quote:'1.000 flexiones, en camiseta y en Nochebuena. ¡Feliz Navidad, héroe!',anim:'final',bg:'#06140f',fx:'¡FELIZ NAVIDAD!'}
-];
-const heroImg=(h,big)=>`<img src="heroes/${h.img}.jpg" alt="${h.name}" loading="${big?'eager':'lazy'}" decoding="async">`;
-
-/* SONIDOS (Web Audio, sin archivos) */
+/* ===================== SONIDO ===================== */
 let ac=null;
 function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function unlockAudio(){audio();try{Music.unlock()}catch(e){}}
 function tone(f,t,d,type,vol){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,a.currentTime+t);g.gain.setValueAtTime(0,a.currentTime+t);g.gain.linearRampToValueAtTime(vol||.18,a.currentTime+t+.01);g.gain.exponentialRampToValueAtTime(.0008,a.currentTime+t+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.05)}
 function punch(t){const a=audio();if(!a)return;const n=a.sampleRate*.25,buf=a.createBuffer(1,n,a.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=900;g.gain.value=.9;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+t);const o=a.createOscillator(),og=a.createGain();o.frequency.setValueAtTime(150,a.currentTime+t);o.frequency.exponentialRampToValueAtTime(40,a.currentTime+t+.25);og.gain.setValueAtTime(.7,a.currentTime+t);og.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.connect(og).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.35)}
 function dayDing(){tone(880,0,.12,'triangle',.2);tone(1318,.08,.25,'triangle',.2)}
-/* una fanfarria distinta por héroe: golpe + melodía */
+function tick1(){tone(1046,0,.08,'triangle',.14)}
 const N={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,Bb4:466,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,C6:1047};
-const TUNES=[
- ['C5','E5','G5'],['G4','C5','E5','G5'],['A4','C5','E5','A5'],['C5','C5','G5','C6'],
- ['E5','D5','E5','G5','A5'],['D4','F4','A4','D5'],['A5','F5','D5','Bb4'],['G4','B4','D5','G5'],
- ['C4','G4','C5','E5','G5'],['E4','A4','C5','E5','A5'],['G5','E5','C5','G5','C6'],['F4','A4','C5','F5'],['C5','E5','G5','C6','G5','C6']
-];
-let seen=new Set();
-try{(JSON.parse(localStorage.getItem(KEY+'-heroes')||'[]')).forEach(x=>seen.add(x))}catch(e){}
-function saveSeen(){try{localStorage.setItem(KEY+'-heroes',JSON.stringify([...seen]))}catch(e){}}
-function renderHeroes(){
- const s=sumDone();
- document.getElementById('heroes').innerHTML=HEROES.map((h,i)=>{
-  const ok=s>=h.at;
-  return `<button class="hero ${ok?'':'locked'}" data-h="${i}" ${ok?'':'aria-disabled="true"'}><span class="hi">${heroImg(h)}</span><span class="hn">${ok?h.name:'???'}</span><span class="ha">${fmt(h.at)} flexiones</span></button>`;
- }).join('');
-}
-const pop=document.getElementById('pop');
-const RAYS=(()=>{const p=[];for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=i%2?58:98;p.push((100+Math.cos(a)*r).toFixed(1)+','+(100+Math.sin(a)*r).toFixed(1))}return p.join(' ')})();
-const cut=h=>`<img src="heroes/cut/${h.img}.webp" alt="">`;
-function stageHTML(h){
- if(h.anim==='impact')return `<div class="stage impact" style="--sbg:${h.bg}"><svg class="burst" viewBox="0 0 200 200"><polygon fill="#ffe14d" stroke="#000" stroke-width="2.5" points="${RAYS}"/></svg><div class="fx">${h.fx}</div>`+[[-110,-30],[-65,-60],[75,-55],[115,-25]].map(([x,y])=>`<span class="dust" style="--dx:${x}px;--dy:${y}px"></span>`).join('')+`<div class="sh">${cut(h)}</div></div>`;
- if(h.anim==='kiai')return `<div class="stage kiai" style="--sbg:${h.bg}"><div class="lines"></div><div class="sh ghost g2">${cut(h)}</div><div class="sh ghost g1">${cut(h)}</div><div class="sh">${cut(h)}</div>${h.glint?'<svg class="glint" viewBox="0 0 40 40"><path d="M20 0 L23 17 L40 20 L23 23 L20 40 L17 23 L0 20 L17 17Z" fill="#fff"/></svg>':''}<div class="fx">${h.fx}</div></div>`;
- return `<div class="stage final"><canvas id="sky"></canvas><div class="count" id="count">0</div><div class="fx">${h.fx}</div><div class="sh">${cut(h)}</div><div class="flame"></div></div>`;
-}
-/* efectos de sonido de cada escena */
+const TUNES=[['C5','E5','G5'],['G4','C5','E5','G5'],['A4','C5','E5','A5'],['C5','C5','G5','C6'],['E5','D5','E5','G5','A5'],['D4','F4','A4','D5'],['A5','F5','D5','Bb4'],['G4','B4','D5','G5'],['C4','G4','C5','E5','G5'],['E4','A4','C5','E5','A5'],['G5','E5','C5','G5','C6'],['F4','A4','C5','F5'],['C5','E5','G5','C6','G5','C6']];
 function sweep(f,t,d,type,vol,f2){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),T=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,T);o.frequency.exponentialRampToValueAtTime(f2,T+d);g.gain.setValueAtTime(vol,T);g.gain.exponentialRampToValueAtTime(.0008,T+d);o.connect(g).connect(a.destination);o.start(T);o.stop(T+d+.05)}
 function hiss(t,d,freq,vol,type,dest){const a=audio();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5);const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type=type||'lowpass';f.frequency.value=freq;g.gain.value=vol;src.connect(f).connect(g).connect(dest||a.destination);src.start(a.currentTime+t)}
 function tune(i,t0){const t=TUNES[i]||TUNES[0],last=t.length-1;t.forEach((n,k)=>{tone(N[n],t0+k*.13,k===last?.7:.16,'square',.12);tone(N[n]/2,t0+k*.13,k===last?.7:.16,'sawtooth',.05)})}
-function sceneSound(i){
- const h=HEROES[i];
- if(h.anim==='impact'){sweep(900,0,.4,'sine',.08,200);punch(.42);tune(i,.8)}
- else if(h.anim==='kiai'){hiss(0,.5,3000,.5,'bandpass');sweep(300,0,.45,'sawtooth',.06,1200);hiss(.75,.15,1500,.9,'bandpass');tune(i,.95);if(h.glint){tone(2600,1.5,.25,'sine',.12);tone(3500,1.58,.3,'sine',.1)}}
- else{for(let k=0;k<16;k++)tone(400+k*45,k*.1,.08,'square',.06);[1.8,2.3,2.8].forEach(t=>hiss(t,.9,1600,.7));music()}
+function sceneSound(s,i){
+ const h=s.heroes[i];
+ if(h.anim==='impact'){sweep(900,0,.4,'sine',.08,200);punch(.42)}
+ else if(h.anim==='kiai'){hiss(0,.5,3000,.5,'bandpass');sweep(300,0,.45,'sawtooth',.06,1200);hiss(.75,.15,1500,.9,'bandpass');if(h.glint){tone(2600,1.5,.25,'sine',.12);tone(3500,1.58,.3,'sine',.1)}}
+ else{for(let k=0;k<16;k++)tone(400+k*45,k*.1,.08,'square',.06);[1.8,2.3,2.8].forEach(t=>hiss(t,.9,1600,.7))}
+ if(s.music==='xmas'){if(h.anim==='final')jingle();else tune(i,h.anim==='impact'?.8:.95)}
+ else{const fin=h.anim==='final';setTimeout(()=>{try{Music[s.music](fin)}catch(e){}},fin?200:(h.anim==='impact'?700:850))}
 }
-/* música navideña: Jingle Bells (tradicional, dominio público) */
+/* Jingle Bells (tradicional, dominio público) para el final del Adviento */
 let mus=null;
-function music(){
+function jingle(){
  stopMusic();const a=audio();if(!a)return;
  const g=a.createGain();g.gain.value=.9;g.connect(a.destination);mus=g;
- const B=.23,T0=a.currentTime+1.7;
- const F={C3:131,D3:147,F3:175,G3:196,C5:523,D5:587,E5:659,F5:698,G5:784};
- const mel=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
-  ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2]];
+ const B=.23,T0=a.currentTime+1.7,F={C3:131,D3:147,F3:175,G3:196,C5:523,D5:587,E5:659,F5:698,G5:784};
+ const mel=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2]];
  const mel2=mel.slice(0,11).concat([['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]]);
  const roots=['C3','C3','C3','C3','F3','C3','D3','G3','C3','C3','C3','C3','F3','C3','G3','C3'];
  const note=(f,t,d,type,vol)=>{const o=a.createOscillator(),e=a.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(vol,t+.015);e.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(e).connect(g);o.start(t);o.stop(t+d+.05)};
- let t=T0;
- for(const [n,d] of mel.concat(mel2)){note(F[n],t,Math.max(.18,d*B*.95),'triangle',.22);note(F[n]*2,t,Math.max(.12,d*B*.6),'sine',.05);t+=d*B}
+ let t=T0;for(const [n,d] of mel.concat(mel2)){note(F[n],t,Math.max(.18,d*B*.95),'triangle',.22);note(F[n]*2,t,Math.max(.12,d*B*.6),'sine',.05);t+=d*B}
  roots.forEach((r,k)=>{[0,2].forEach(b=>note(F[r],T0+(k*4+b)*B,B*1.8,'sine',.28))});
  for(let k=0;k<64;k++)hiss(1.7+k*B,.07,7000,k%2?.12:.2,'highpass',g);
 }
-function stopMusic(){if(mus&&ac){try{mus.gain.setTargetAtTime(0,ac.currentTime,.08);const m=mus;setTimeout(()=>m.disconnect(),400)}catch(e){}}mus=null}
-/* fuegos y nieve del gran final */
+function stopMusic(){if(mus&&ac){try{mus.gain.setTargetAtTime(0,ac.currentTime,.08);const m=mus;setTimeout(()=>m.disconnect(),400)}catch(e){}}mus=null;try{Music.stop()}catch(e){}}
+
+/* ===================== HÉROES ===================== */
+const pop=$('pop');
+const RAYS=(()=>{const p=[];for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=i%2?58:98;p.push((100+Math.cos(a)*r).toFixed(1)+','+(100+Math.sin(a)*r).toFixed(1))}return p.join(' ')})();
+const thumb=(s,h)=>s.mode==='reps'?`heroes/${h.img}.jpg`:`heroes/s/${h.img}.webp`;
+const cutSrc=(s,h)=>s.mode==='reps'?`heroes/cut/${h.img}.webp`:`heroes/s/${h.img}.webp`;
+function stageHTML(s,h){
+ const cut=`<img src="${cutSrc(s,h)}" alt="">`;
+ if(h.anim==='impact')return `<div class="stage impact" style="--sbg:${h.bg}"><svg class="burst" viewBox="0 0 200 200"><polygon fill="#ffe14d" stroke="#000" stroke-width="2.5" points="${RAYS}"/></svg><div class="fx">${h.fx}</div>`+[[-110,-30],[-65,-60],[75,-55],[115,-25]].map(([x,y])=>`<span class="dust" style="--dx:${x}px;--dy:${y}px"></span>`).join('')+`<div class="sh">${cut}</div></div>`;
+ if(h.anim==='kiai')return `<div class="stage kiai" style="--sbg:${h.bg}"><div class="lines"></div><div class="sh ghost g2">${cut}</div><div class="sh ghost g1">${cut}</div><div class="sh">${cut}</div>${h.glint?'<svg class="glint" viewBox="0 0 40 40"><path d="M20 0 L23 17 L40 20 L23 23 L20 40 L17 23 L0 20 L17 17Z" fill="#fff"/></svg>':''}<div class="fx">${h.fx}</div></div>`;
+ return `<div class="stage final" style="--fbg:${s.theme.glow};--fbg2:${s.theme.bg}"><canvas id="sky"></canvas><div class="count" id="count">0</div><div class="cu">${s.mode==='reps'?'flexiones':'días'}</div><div class="fx">${h.fx}</div><div class="sh">${cut}</div>${s.mode==='reps'?'<div class="flame"></div>':''}</div>`;
+}
 let skyRun=0;
-function finale(){
- const cv=document.getElementById('sky');if(!cv)return;const cx=cv.getContext('2d'),k=devicePixelRatio||1,r=cv.getBoundingClientRect();
- cv.width=r.width*k;cv.height=r.height*k;let P=[];const flakes=Array.from({length:45},()=>({x:Math.random()*r.width,y:Math.random()*r.height,r:Math.random()*1.8+.5,v:Math.random()*.5+.3}));
- const id=++skyRun;
+function finale(s){
+ const cv=$('sky');if(!cv)return;const cx=cv.getContext('2d'),k=devicePixelRatio||1,r=cv.getBoundingClientRect();
+ cv.width=r.width*k;cv.height=r.height*k;let P=[];const flakes=s.ambient==='snow'?Array.from({length:45},()=>({x:Math.random()*r.width,y:Math.random()*r.height,r:Math.random()*1.8+.5,v:Math.random()*.5+.3})):[];
+ const id=++skyRun,cols=[s.theme.acc2,'#ffd166','#4fc1c6',s.theme.acc,'#ffffff'];
  const fw=(x,y,c)=>{for(let i=0;i<60;i++){const a=Math.random()*6.283,v=Math.random()*3+1.2;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:70,c})}};
- [[1800,.3,.3,'#ff5a4a'],[2300,.72,.22,'#ffd166'],[2800,.5,.15,'#4fc1c6'],[3300,.2,.2,'#ffd166'],[3600,.8,.3,'#ff5a4a'],[5000,.35,.2,'#4fc1c6'],[6200,.65,.25,'#ffd166']].forEach(([d,x,y,c])=>setTimeout(()=>{if(id===skyRun)fw(r.width*x,r.height*y,c)},d));
+ [1800,2300,2800,3300,3600,5000,6200,7400].forEach((d,i)=>setTimeout(()=>{if(id===skyRun)fw(r.width*(.2+Math.random()*.6),r.height*(.12+Math.random()*.2),cols[i%5])},d));
  (function loop(){if(id!==skyRun)return;cx.setTransform(k,0,0,k,0,0);cx.clearRect(0,0,r.width,r.height);cx.fillStyle='#ffffffcc';
   for(const f of flakes){f.y+=f.v;f.x+=Math.sin(f.y/20)*.3;if(f.y>r.height)f.y=-4;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}
   P=P.filter(p=>p.l-->0);for(const p of P){p.vy+=.045;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;cx.globalAlpha=Math.min(1,p.l/40);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,3,3)}cx.globalAlpha=1;requestAnimationFrame(loop)})();
- const el=document.getElementById('count'),t0=performance.now();
- (function up(t){const p=Math.min(1,(t-t0)/1600),v=Math.round(1000*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('es-ES',{useGrouping:'always'});if(p<1&&id===skyRun)requestAnimationFrame(up)})(t0);
+ const el=$('count'),t0=performance.now(),target=s.mode==='reps'?1000:s.days;
+ (function up(t){const p=Math.min(1,(t-t0)/1600),v=Math.round(target*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('es-ES',{useGrouping:'always'});if(p<1&&id===skyRun)requestAnimationFrame(up)})(t0);
 }
+const needTxt=(s,h)=>s.mode==='reps'?fmt(h.at)+' flexiones':h.day+(h.day===1?' día completado':' días completados');
 function showHero(i,sound,fresh){
- const h=HEROES[i];
+ const s=S,h=s.heroes[i];
  pop.querySelector('.kick').textContent=fresh?'¡NUEVO HÉROE DESBLOQUEADO!':'MIEMBRO DEL EQUIPO';
- document.getElementById('popArt').innerHTML=stageHTML(h);
- document.getElementById('popName').textContent=h.name;
- document.getElementById('popQuote').textContent=h.quote;
- document.getElementById('popAt').textContent=fmt(h.at)+' flexiones conseguidas';
- document.getElementById('popMusic').classList.toggle('on',h.anim==='final'&&!!sound);
+ $('popArt').innerHTML=stageHTML(s,h);$('popName').textContent=h.name;$('popQuote').textContent=h.quote;
+ $('popAt').textContent=s.mode==='reps'?fmt(h.at)+' flexiones conseguidas':needTxt(s,h);
+ const musName={xmas:'Jingle Bells',viking:'Tema vikingo',valentine:'Vals de San Valentín',pasodoble:'Pasodoble fallero'}[s.music];
+ $('popMusic').textContent='🎵 Sonando: '+musName;$('popMusic').classList.toggle('on',!!sound);
  pop.classList.add('on');
- const st=pop.querySelector('.stage');requestAnimationFrame(()=>{st.classList.add('play');if(h.anim==='final')finale()});
- if(sound)sceneSound(i);
+ const st=pop.querySelector('.stage');requestAnimationFrame(()=>{st.classList.add('play');if(h.anim==='final')finale(s)});
+ if(sound)sceneSound(s,i);
 }
-function closePop(){pop.classList.remove('on');stopMusic();skyRun++;document.getElementById('popArt').innerHTML=''}
-document.getElementById('popClose').onclick=closePop;
-pop.onclick=e=>{if(e.target===pop)closePop()};
-document.getElementById('heroes').onclick=e=>{const b=e.target.closest('.hero');if(b&&!b.classList.contains('locked')){audio();showHero(+b.dataset.h,true)}};
-function checkHeroes(celebrate){
- const s=sumDone();let last=-1;
- HEROES.forEach((h,i)=>{if(s>=h.at&&!seen.has(h.at)){seen.add(h.at);last=i}});
- saveSeen();
- if(last>=0){setTimeout(()=>{showHero(last,celebrate,true);if(celebrate&&HEROES[last].anim!=='final')setTimeout(()=>burst(160),500)},celebrate?350:300)}
+function closePop(){pop.classList.remove('on');stopMusic();skyRun++;$('popArt').innerHTML=''}
+$('popClose').onclick=closePop;pop.onclick=e=>{if(e.target===pop)closePop()};
+$('heroes').onclick=e=>{const b=e.target.closest('.hero');if(b&&!b.classList.contains('locked')){unlockAudio();showHero(+b.dataset.h,true)}};
+function checkHeroes(celebrateNow){
+ const s=S,m=heroMetric(s),st=ST[s.id];let last=-1;
+ s.heroes.forEach((h,i)=>{if(m>=heroNeed(h)&&!st.seen.has(heroNeed(h))){st.seen.add(heroNeed(h));last=i}});
+ save(s);
+ if(last>=0){setTimeout(()=>{if(S!==s)return;showHero(last,celebrateNow,true);if(celebrateNow&&s.heroes[last].anim!=='final')setTimeout(()=>burst(160),500)},celebrateNow?350:300)}
+}
+function renderHeroes(){
+ const s=S,m=heroMetric(s);
+ $('heroes').innerHTML=s.heroes.map((h,i)=>{const ok=m>=heroNeed(h);
+  return `<button class="hero ${ok?'':'locked'} ${s.mode==='reps'?'':'cb'}" data-h="${i}" ${ok?'':'aria-disabled="true"'} style="--hb:${h.bg}"><span class="hi"><img src="${thumb(s,h)}" alt="${esc(h.name)}" loading="lazy" decoding="async"></span><span class="hn">${ok?esc(h.name):'???'}</span><span class="ha">${s.mode==='reps'?fmt(h.at)+' flexiones':'Día '+h.day}</span></button>`}).join('');
+ $('heroLegend').textContent=s.mode==='reps'?'13 héroes por reclutar, uno cada dos días si no fallas. El último, a las 1.000. Toca uno desbloqueado para volver a ver su animación.'
+  :`${s.heroes.length} héroes: cada uno llega al completar el número de días que indica. Toca uno desbloqueado para volver a verlo con su música.`;
 }
 
-
-/* PANTALLAS: Reto ⇄ Héroes */
-const pager=document.getElementById('pager'),tabs=[...document.querySelectorAll('#tabs button')],bar=document.getElementById('tabBar');
+/* ===================== PANTALLAS ===================== */
+const pager=$('pager'),tabs=[...document.querySelectorAll('#tabs button')],bar=$('tabBar');
 function goPage(p){pager.scrollTo({left:p*pager.clientWidth,behavior:reduce?'auto':'smooth'})}
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>goPage(+b.dataset.p)));
-document.getElementById('teaser').addEventListener('click',()=>goPage(1));
+$('teaser').addEventListener('click',()=>goPage(1));
 pager.addEventListener('scroll',()=>{const f=pager.scrollLeft/Math.max(1,pager.clientWidth);bar.style.transform=`translateX(${f*100}%)`;const p=Math.round(f);tabs.forEach((t,i)=>t.classList.toggle('on',i===p))},{passive:true});
 addEventListener('resize',()=>{const p=tabs.findIndex(t=>t.classList.contains('on'));pager.scrollLeft=p*pager.clientWidth});
 function renderTeaser(){
- const s=sumDone(),got=HEROES.filter(h=>s>=h.at).length,nx=HEROES.find(h=>s<h.at),lastGot=[...HEROES].reverse().find(h=>s>=h.at);
- document.getElementById('tabCount').textContent=got+'/'+HEROES.length;
- const show=nx||lastGot;
- document.getElementById('teaser').innerHTML=`<span class="tf ${nx?'lk':''}"><img src="heroes/${show.img}.jpg" alt=""></span><span><b>TUS HÉROES · ${got}/${HEROES.length}</b><small>${nx?'Próximo héroe en '+fmt(nx.at-s)+' flexiones':'¡Equipo completo!'}</small></span><span class="ar">›</span>`;
- const prev=[...HEROES].reverse().find(h=>s>=h.at),from=prev?prev.at:0;
- document.getElementById('heroSub').textContent=got+' de '+HEROES.length+' reclutados';
- document.getElementById('next').innerHTML=nx?`Próximo héroe a las <b>${fmt(nx.at)}</b> flexiones · te faltan <b>${fmt(nx.at-s)}</b><div class="bar"><i style="width:${Math.round((s-from)/(nx.at-from)*100)}%"></i></div>`:'<b>¡Has reclutado a todo el equipo!</b> Feliz Navidad.';
+ const s=S,m=heroMetric(s),hs=s.heroes,got=hs.filter(h=>m>=heroNeed(h)).length,nx=hs.find(h=>m<heroNeed(h)),lastGot=[...hs].reverse().find(h=>m>=heroNeed(h));
+ $('tabCount').textContent=got+'/'+hs.length;
+ const show=nx||lastGot,unit=s.mode==='reps'?'flexiones':'días';
+ $('teaser').innerHTML=`<span class="tf ${nx?'lk':''} ${s.mode==='reps'?'':'cb'}"><img src="${thumb(s,show)}" alt=""></span><span><b>TUS HÉROES · ${got}/${hs.length}</b><small>${nx?'Próximo héroe en '+fmt(heroNeed(nx)-m)+' '+(heroNeed(nx)-m===1?unit.replace(/s$/,''):unit):'¡Equipo completo!'}</small></span><span class="ar">›</span>`;
+ const from=lastGot?heroNeed(lastGot):0;
+ $('heroSub').textContent=`${s.name} · ${got} de ${hs.length} reclutados`;
+ $('next').innerHTML=nx?`Próximo héroe a ${s.mode==='reps'?'las':'los'} <b>${fmt(heroNeed(nx))}</b> ${unit} · te faltan <b>${fmt(heroNeed(nx)-m)}</b><div class="bar"><i style="width:${Math.round((m-from)/(heroNeed(nx)-from)*100)}%"></i></div>`:'<b>¡Has reclutado a todo el equipo!</b>';
 }
 
-load();render();checkHeroes(false);
+/* ===================== ARRANQUE ===================== */
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!standalone)$('sync').textContent='Consejo: en Safari pulsa Compartir → «Añadir a pantalla de inicio».';
+const startDay=new Date().getDate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().getDate()!==startDay)location.reload()});
+applyTheme();ambientInit();render();checkHeroes(false);
+
 }
 </script>
 </body>
