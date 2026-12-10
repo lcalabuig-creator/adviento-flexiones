@@ -170,7 +170,7 @@ body{overflow:hidden}
 @keyframes pulse{50%{outline-color:rgba(255,90,74,.25)}}
 @media(prefers-reduced-motion:reduce){.panel{animation:none}#snow{display:none}.door.now{animation:none}#arc{transition:none}}
 
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px 6px;scroll-snap-type:x proximity}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:2px 16px 6px}
 .chips::-webkit-scrollbar{display:none}
 .chip{appearance:none;flex:none;border:0;border-radius:14px;padding:7px 12px;min-height:44px;background:rgba(255,255,255,.07);color:var(--ink);font-family:Barlow,sans-serif;text-align:left;cursor:pointer;scroll-snap-align:start}
 .chip b{display:block;font:800 14px/1.1 Barlow,sans-serif;white-space:nowrap}
@@ -200,6 +200,55 @@ body{overflow:hidden}
 .final .cu{left:50%;top:25.5%;transform:translateX(-50%);z-index:4;font:800 14px Barlow,sans-serif;color:#fff;letter-spacing:2px;text-transform:uppercase;opacity:.85}
 .final .fx{top:33%}
 .stat small{white-space:nowrap}
+
+/* ---------- pantalla de entrada ---------- */
+.intro{position:fixed;inset:0;z-index:8;overflow-y:auto;background:radial-gradient(130% 60% at 50% 0%,#3a2a1a 0%,#14100c 62%);color:#f6f0e6;padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 28px);transition:opacity .35s,transform .35s}
+.intro.off{opacity:0;transform:scale(1.04);pointer-events:none}
+.intro .wrap{max-width:520px;margin:0 auto}
+.intro h1{text-align:left;font-size:44px;margin:0}
+.intro h1 span{color:#ffb347}
+.intro .lede{color:#cbbba6;margin:4px 0 14px;font-size:15px}
+.life{display:flex;align-items:baseline;gap:8px;background:#ffffff10;border-radius:16px;padding:10px 14px;margin-bottom:16px}
+.life b{font:400 40px/1 Anton,Impact,sans-serif;color:#fff}
+.life span{color:#cbbba6;font-weight:700;font-size:14px}
+.go{appearance:none;border:0;width:100%;min-height:58px;border-radius:16px;background:#ffb347;color:#2a1608;font:800 19px Barlow,sans-serif;box-shadow:0 6px 0 #a8651c;cursor:pointer;margin:2px 0 20px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #a8651c}
+.scard{position:relative;border-radius:20px;overflow:hidden;margin-bottom:14px;background:var(--sb);box-shadow:0 10px 26px -14px #000}
+.scard .top{display:grid;grid-template-columns:1fr auto;gap:8px;padding:14px 14px 0;position:relative;z-index:1}
+.scard h3{font:400 28px/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.3px}
+.scard .dt{font-weight:700;font-size:14px;opacity:.85;margin-top:3px}
+.scard .foc{font-size:14px;opacity:.8;margin-top:2px}
+.badge{align-self:start;white-space:nowrap;font:800 12px Barlow,sans-serif;border-radius:99px;padding:4px 10px;background:#ffffff26}
+.badge.now{background:#fff;color:#1a1a1a}
+.badge.done{background:#ffd166;color:#4a2a00}
+.strip{display:flex;gap:2px;padding:6px 10px 0;height:92px;align-items:flex-end;overflow:hidden;position:relative;z-index:1}
+.strip img{height:100%;width:auto;flex:none;filter:drop-shadow(0 4px 3px #0006)}
+.strip img.lk{filter:brightness(0) opacity(.35)}
+.scard .pb{height:6px;background:#ffffff22;margin:0 14px}
+.scard .pb i{display:block;height:100%;background:#fff;border-radius:6px}
+.scard .act{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 14px}
+.scard .act button{appearance:none;border:0;border-radius:12px;min-height:46px;font:800 15px Barlow,sans-serif;cursor:pointer}
+.scard .act .p{background:#fff;color:#1a1a1a}
+.scard .act .s{background:#ffffff22;color:#fff}
+.scard::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 70% at 100% 0%,#ffffff26,transparent 60%)}
+.pv{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+.pv.on{display:flex}
+.pvc{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:var(--sb);color:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.pvc h3{font:400 32px/1 Anton,Impact,sans-serif;margin:0}
+.pvc .dt{opacity:.85;font-weight:700;margin:4px 0 12px}
+.pvc h4{font:800 13px Barlow,sans-serif;letter-spacing:1.5px;text-transform:uppercase;opacity:.75;margin:16px 0 8px}
+.pvh{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.pvh figure{margin:0;background:#ffffff18;border-radius:12px;padding:6px 4px;text-align:center}
+.pvh img{height:84px;width:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto}
+.pvh figcaption{font:400 13px/1.1 Bangers,Anton,sans-serif;letter-spacing:.4px;margin-top:4px}
+.pvh small{display:block;font:600 11px Barlow,sans-serif;opacity:.75}
+.week{width:100%;border-collapse:collapse;font-size:14px}
+.week td{padding:7px 4px;border-top:1px solid #ffffff22;vertical-align:top}
+.week td:first-child{font:400 18px Anton,Impact,sans-serif;width:44px;white-space:nowrap}
+.pvc .act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.pvc .act button{appearance:none;border:0;border-radius:12px;min-height:50px;font:800 16px Barlow,sans-serif;cursor:pointer}
+.pvc .act .p{background:#fff;color:#1a1a1a}.pvc .act .s{background:#ffffff26;color:#fff}
+.home{appearance:none;flex:none;border:0;border-radius:14px;min-width:44px;min-height:44px;background:rgba(255,255,255,.07);color:var(--ink);font:800 18px Barlow;cursor:pointer}
 </style>
 </head>
 <body>
@@ -212,7 +261,7 @@ body{overflow:hidden}
 </nav>
 <div class="pager" id="pager">
 <main class="page" id="p0">
-  <div class="chips" id="chips" aria-label="Temporadas"></div>
+  <div class="chips" aria-label="Temporadas"><button type="button" class="home" id="homeBtn" aria-label="Pantalla de inicio">⌂</button><div id="chips" style="display:contents"></div></div>
   <h1 id="h1">ADVIENTO DE <span>FLEXIONES</span></h1>
   <p class="sub" id="sub">1 – 24 de diciembre · 1.000 flexiones</p>
   <div class="ring" aria-label="Progreso">
@@ -265,6 +314,17 @@ body{overflow:hidden}
     <button class="btn" id="popClose">¡A POR MÁS!</button>
   </div>
 </div>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Temporadas">
+  <div class="wrap">
+    <h1>RETOS DE <span>FLEXIONES</span></h1>
+    <p class="lede">Cuatro temporadas encadenadas. Las flexiones no se pierden: cada reto suma a tu total.</p>
+    <div class="life"><b id="inLife">0</b><span>flexiones totales</span></div>
+    <button class="go" id="inGo" type="button"></button>
+    <div id="inCards"></div>
+  </div>
+</div>
+<div class="pv" id="pv" role="dialog" aria-modal="true"><div class="pvc" id="pvc"></div></div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true">
   <div class="card">
@@ -852,7 +912,53 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 if(!standalone)$('sync').textContent='Consejo: en Safari pulsa Compartir → «Añadir a pantalla de inicio».';
 const startDay=new Date().getDate();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().getDate()!==startDay)location.reload()});
-applyTheme();ambientInit();render();checkHeroes(false);
+
+/* ===================== PANTALLA DE ENTRADA ===================== */
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const FOCUS={adviento:'1.000 flexiones en 24 días · 13 mercenarios',invernal:'Piernas + 30 flexiones diarias · 10 vikingos',sanvalentin:'Abdomen + flexiones · 7 dioses del amor',fallas:'Mascletà diaria · 8 personajes falleros'};
+function sStatus(s){const d=dayIdx(s),n=daysDone(s);
+ if(n===s.days)return ['done','Completada ✓'];
+ if(d===0){const st=new Date(s.start[0],s.start[1],s.start[2]),k=Math.round((st-NOW)/864e5);return ['soon',k===1?'Empieza mañana':`En ${k} días`]}
+ if(d<=s.days)return ['now','En curso · día '+d];
+ return ['end','Terminada']}
+const sDates=s=>{const a=new Date(s.start[0],s.start[1],s.start[2]),b=new Date(a);b.setDate(b.getDate()+s.days-1);return `${a.getDate()} – ${b.getDate()} de ${MES[b.getMonth()]} ${b.getFullYear()}`};
+const sbg=s=>`linear-gradient(150deg,${s.theme.acc} 0%,${s.theme.glow} 55%,${s.theme.bg} 100%)`;
+function renderIntro(){
+ $('inLife').textContent=fmt(lifetime());
+ const cur=byDate();$('inGo').textContent=`Entrar · ${cur.name} →`;
+ $('inCards').innerHTML=SEASONS.map(s=>{const [k,txt]=sStatus(s),m=heroMetric(s),pct=Math.round(progress(s)*100);
+  const strip=s.heroes.map(h=>`<img src="${s.mode==='reps'?'heroes/cut/'+h.img+'.webp':'heroes/s/'+h.img+'.webp'}" alt="" loading="lazy" class="${m>=heroNeed(h)?'':'lk'}">`).join('');
+  return `<article class="scard" style="--sb:${sbg(s)}"><div class="top"><div><h3>${esc(s.name)}</h3><div class="dt">${sDates(s)}</div><div class="foc">${FOCUS[s.id]}</div></div><span class="badge ${k}">${txt}</span></div>
+  <div class="strip">${strip}</div>${k!=='soon'?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}
+  <div class="act"><button type="button" class="p" data-enter="${s.id}">${k==='soon'?'Ver por dentro':'Entrar'}</button><button type="button" class="s" data-prev="${s.id}">Avance</button></div></article>`}).join('');
+}
+function openIntro(){renderIntro();$('intro').classList.remove('off');$('intro').scrollTo({top:0})}
+function enterSeason(id){const f=SEASONS.find(x=>x.id===id);if(f){S=f;try{sessionStorage.setItem('sel',S.id)}catch(_){}applyTheme();ambientInit();render();$('p0').scrollTo({top:0});goPage(0)}
+ $('pv').classList.remove('on');stopMusic();$('intro').classList.add('off');checkHeroes(false)}
+const itemTxt=x=>x.u==='max'?esc(x.t):`${unitTxt(x)} ${esc(x.t.toLowerCase())}`;
+function openPreview(id){
+ const s=SEASONS.find(x=>x.id===id);if(!s)return;const [,txt]=sStatus(s);
+ const heroes=s.heroes.map(h=>`<figure><img src="${s.mode==='reps'?'heroes/cut/'+h.img+'.webp':'heroes/s/'+h.img+'.webp'}" alt=""><figcaption>${esc(h.name)}<small>${s.mode==='reps'?fmt(h.at)+' flex.':'Día '+h.day}</small></figcaption></figure>`).join('');
+ const shown=s.mode==='reps'?[1,2,3,4,5,6,7]:[1,2,3,4,5,6,7];
+ const rows=shown.map(d=>`<tr><td>Día ${d}</td><td>${itemsOf(s,d).map(itemTxt).join(' · ')}</td></tr>`).join('')+`<tr><td>Día ${s.days}</td><td>${itemsOf(s,s.days).map(itemTxt).join(' · ')}</td></tr>`;
+ $('pvc').style.setProperty('--sb',sbg(s));$('pv').style.setProperty('--sb',sbg(s));
+ $('pvc').innerHTML=`<h3>${esc(s.name)}</h3><div class="dt">${sDates(s)} · ${txt}</div><div>${FOCUS[s.id]}.</div>
+ <h4>Personajes</h4><div class="pvh">${heroes}</div>
+ <h4>Así empieza el plan</h4><table class="week">${rows}</table>
+ <div class="act"><button type="button" class="s" data-listen="${s.id}">♪ Escuchar música</button><button type="button" class="p" data-enter="${s.id}">${dayIdx(s)===0?'Ver por dentro':'Entrar'}</button></div>
+ <div class="act" style="grid-template-columns:1fr;margin-top:8px"><button type="button" class="s" id="pvClose">Cerrar</button></div>`;
+ $('pv').classList.add('on');$('pvc').scrollTo({top:0});
+}
+document.addEventListener('click',e=>{
+ const en=e.target.closest('[data-enter]');if(en){enterSeason(en.dataset.enter);return}
+ const pr=e.target.closest('[data-prev]');if(pr){openPreview(pr.dataset.prev);return}
+ const li=e.target.closest('[data-listen]');if(li){unlockAudio();stopMusic();const s=SEASONS.find(x=>x.id===li.dataset.listen);if(s.music==='xmas')jingle();else Music[s.music](false);return}
+ if(e.target.id==='pvClose'||e.target.id==='pv'){$('pv').classList.remove('on');stopMusic()}
+});
+$('inGo').onclick=()=>enterSeason(byDate().id);
+$('homeBtn').onclick=openIntro;
+
+applyTheme();ambientInit();render();renderIntro();
 
 }
 </script>
