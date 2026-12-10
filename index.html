@@ -270,6 +270,38 @@ body{overflow:hidden}
 .health.sent{background:#ffffffcc;color:#2f7a3a}
 .health.back{text-align:center;margin:-12px 0 22px}
 .hreset{appearance:none;border:0;background:none;color:#cbbba6;text-decoration:underline;font:600 13px Barlow,sans-serif;margin:-14px 0 20px;padding:8px 0;cursor:pointer}
+
+.comodin{text-align:center;color:var(--mut);font-size:13px;margin:-4px 0 10px}
+.lvchip{appearance:none;display:block;margin:0 auto 14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--ink);border-radius:99px;padding:8px 14px;min-height:40px;font:600 14px Barlow,sans-serif;cursor:pointer}
+.lvchip b{color:var(--gold)}
+.lvlist{display:grid;gap:8px}
+.lvopt{appearance:none;border:0;text-align:left;border-radius:14px;padding:12px 14px;background:#ffffff1f;color:#fff;cursor:pointer;min-height:56px}
+.lvopt b{display:block;font:800 17px Barlow,sans-serif}.lvopt b i{font-style:normal;font-size:12px;background:#ffd166;color:#4a2a00;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.lvopt small{display:block;opacity:.85;font-size:13px}
+.lvopt.on{background:#fff;color:#1a1a1a}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-6px 0 16px}
+.tools button,.bk button,.sharebtn{appearance:none;border:0;border-radius:14px;min-height:48px;background:#ffffff14;color:#f6f0e6;font:800 15px Barlow,sans-serif;cursor:pointer}
+.bk{background:#ffffff10;border-radius:14px;padding:12px 14px;margin:6px 0 16px;font-size:14px;color:#cbbba6}
+.bk b{display:block;color:#fff;font-size:15px}
+.bk .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bkta{width:100%;min-height:120px;border-radius:12px;border:0;padding:10px;font:12px/1.4 ui-monospace,monospace;background:#0006;color:#fff;word-break:break-all}
+.hfreq{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:#cbbba6;margin:-14px 0 20px;padding:0 4px}
+.hfreq label{display:flex;gap:6px;align-items:center;color:#fff;min-height:36px}
+.hfreq input{accent-color:#ffb347;width:18px;height:18px}
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.recs div{background:#ffffff14;border-radius:12px;padding:8px;text-align:center}
+.recs b{display:block;font:400 30px Anton,Impact,sans-serif}.recs small{opacity:.8;font-size:12px}
+.recsvg{width:100%;height:auto;display:block;margin-bottom:8px}
+.sharebtn{display:block;width:100%;margin-top:14px;background:var(--red);color:#fff}
+.hero.gold{box-shadow:0 0 0 3px #ffd34a,4px 4px 0 #000,0 0 18px #ffd34a88}
+.hero.gold .hn{color:#a8700a}
+.goldimg{filter:sepia(.45) saturate(1.7) hue-rotate(-8deg) brightness(1.06) drop-shadow(0 0 6px #ffd34a)!important}
+.hero.gold img{filter:sepia(.45) saturate(1.7) hue-rotate(-8deg) brightness(1.06)}
+.pvh figure.gold{box-shadow:0 0 0 2px #ffd34a}
+.stage.gold{box-shadow:inset 0 0 0 5px #ffd34a}
+.stage.gold .sh img{filter:sepia(.45) saturate(1.7) hue-rotate(-8deg) brightness(1.06) drop-shadow(0 0 10px #ffd34a)}
+.stage.gold::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#fff6 45%,transparent 60%) -200% 0/200% 100% no-repeat;animation:shine 1.6s 1s 2}
+@keyframes shine{to{background-position:200% 0}}
 </style>
 </head>
 <body>
@@ -302,6 +334,8 @@ body{overflow:hidden}
     <div class="stat"><b id="sStreak">0</b><small>días seguidos</small></div>
     <div class="stat"><b id="sLife">0</b><small>flexiones totales</small></div>
   </div>
+  <p class="comodin" id="comodin"></p>
+  <button type="button" class="lvchip" id="lvchip" hidden></button>
   <section class="today" id="today"></section>
   <button class="teaser" id="teaser" type="button"></button>
   <h2>TU CALENDARIO</h2>
@@ -320,6 +354,7 @@ body{overflow:hidden}
   <div class="next" id="next"></div>
   <div class="heroes" id="heroes"></div>
   <p class="legend" id="heroLegend"></p>
+  <button type="button" class="sharebtn" id="shareBtn" hidden>Compartir logro</button>
   <button class="back" type="button" data-p="0">← Volver al reto</button>
 </main>
 </div>
@@ -339,11 +374,14 @@ body{overflow:hidden}
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Temporadas">
   <div class="wrap">
     <h1>RETOS DE <span>FLEXIONES</span></h1>
-    <p class="lede">Cuatro temporadas encadenadas. Las flexiones no se pierden: cada reto suma a tu total.</p>
+    <p class="lede">Temporadas y tramos de enlace encadenados todo el año. Las flexiones no se pierden: cada reto suma a tu total.</p>
     <div class="life"><b id="inLife">0</b><span>flexiones totales</span></div>
     <button class="go" id="inGo" type="button"></button>
+    <div class="tools"><button type="button" id="albumBtn">📒 Álbum de cromos</button><button type="button" id="recBtn">📈 Tus récords</button></div>
     <div id="inCards"></div>
+    <section class="bk"><b>Copia de seguridad</b><span id="bkInfo"></span><div class="row2"><button type="button" id="bkExp">Exportar</button><button type="button" id="bkImp">Importar</button></div></section>
     <label class="hopt"><input type="checkbox" id="hOn"><span><b>Guardar entrenamientos en Apple Salud</b>Al completar un día aparece un botón que abre el atajo «Flexiones a Salud» y registra un entrenamiento de fuerza.</span></label>
+    <div class="hfreq" id="hFreq"><span>Enviar a Salud:</span><label><input type="radio" name="hf" value="day"> cada día</label><label><input type="radio" name="hf" value="week"> una vez por semana</label></div>
     <a class="health back" id="hBack" hidden href="#"></a>
     <button type="button" class="hreset" id="hReset" hidden>Volver a enviar todo a Salud (borra el registro de envíos)</button>
   </div>
@@ -567,6 +605,7 @@ const Music = (() => {
 {
 /* ===================== TEMPORADAS ===================== */
 const r5 = x => Math.round(x / 5) * 5, r2 = x => Math.round(x / 2) * 2;
+const REPS0 = [20,50,10,30,60,20,40,20,70,30,20,60,20,80,30,40,20,60,30,100,30,60,20,80];
 const SEASONS = [
  { id: 'adviento', chip: 'Adviento', name: 'Adviento de Flexiones', h1: ['ADVIENTO DE', 'FLEXIONES'], start: [2026, 11, 1], days: 24, mode: 'reps',
    key: 'adviento-flexiones-2026', sub: '1 – 24 de diciembre · 1.000 flexiones', month: 'de diciembre', ambient: 'snow', music: 'xmas',
@@ -619,6 +658,54 @@ const SEASONS = [
    theme: { bg: '#0e2416', bg2: '#163622', glow: '#2e6a3a', acc: '#3fae5a', acc2: '#8fe0a0', door: '#1a4228', mut: '#b2d8bc', gold: '#ffe08a' },
    plan(d) { if (d % 7 === 0) return [{ t: 'Prueba semanal: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }];
      return [{ t: 'Flexiones', n: 30, u: 'reps', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }, { t: 'Plancha', n: 60, u: 'seg' }]; } },
+ { id: 'summer', repeat: true, heroBy: 'reps', chip: 'Summer', name: 'Summer is Coming', h1: ['SUMMER', 'IS COMING'], start: [2027, 3, 19], days: 24, mode: 'multi',
+   key: 'summer-2027', sub: '19 abr – 12 may · las 1.000 del Adviento con nivel', month: 'de abril', ambient: 'petals', music: null,
+   theme: { bg: '#0b2a33', bg2: '#103a46', glow: '#1f6a7a', acc: '#ff8a1a', acc2: '#ffc14a', door: '#134552', mut: '#a8d0d8', gold: '#ffe08a' },
+   plan(d) { return [{ t: 'Flexiones', n: REPS0[d - 1], u: 'reps', push: 1 }]; } },
+ { id: 'chiringuito', bridge: true, chip: 'Chiringuito', name: 'Operación Chiringuito', h1: ['OPERACIÓN', 'CHIRINGUITO'], start: [2027, 4, 13], days: 19, mode: 'multi', heroes: [],
+   key: 'chiringuito-2027', sub: '13 – 31 de mayo · mantenimiento', month: 'de mayo', ambient: 'petals', music: null,
+   theme: { bg: '#2a1f0a', bg2: '#3a2c10', glow: '#7a5a1a', acc: '#e0a020', acc2: '#ffd060', door: '#46350f', mut: '#e0caa0', gold: '#ffe08a' },
+   plan(d) { if (d % 7 === 0) return [{ t: 'Prueba semanal: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Abdominales', n: 20, u: 'reps' }];
+     return [{ t: 'Flexiones', n: 25, u: 'reps', push: 1 }, { t: 'Abdominales', n: 20, u: 'reps' }, { t: 'Plancha', n: 45, u: 'seg' }]; } },
+ { id: 'sanjuan', repeat: true, chip: 'San Juan', name: 'Pim Pam San Juan', h1: ['PIM PAM', 'SAN JUAN'], start: [2027, 5, 1], days: 23, mode: 'multi',
+   key: 'sanjuan-2027', sub: '1 – 23 de junio · cardio y piernas hasta la Nit de Sant Joan', month: 'de junio', ambient: 'embers', music: null,
+   theme: { bg: '#1d0f2e', bg2: '#2b1645', glow: '#6a2a6e', acc: '#ff5a2a', acc2: '#ffb04a', door: '#35204f', mut: '#d8b8e0', gold: '#ffd166' },
+   plan(d) { if (d === 23) return [{ t: 'Nit de Sant Joan: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Burpees', n: 30, u: 'reps' }, { t: 'Sentadillas con salto', n: 40, u: 'reps' }];
+     if (d % 6 === 0) return [{ t: 'Flexiones', n: 20, u: 'reps', push: 1 }, { t: 'Estiramientos', n: 5, u: 'min' }];
+     return [{ t: 'Flexiones', n: Math.round(20 + (d - 1) * 20 / 21), u: 'reps', push: 1 }, { t: 'Burpees', n: Math.round(8 + (d - 1) * 22 / 21), u: 'reps' }, { t: 'Sentadillas con salto', n: Math.round(15 + (d - 1) * 25 / 21), u: 'reps' }]; } },
+ { id: 'resaca', bridge: true, chip: 'Resaca', name: 'Resaca de San Juan', h1: ['RESACA DE', 'SAN JUAN'], start: [2027, 5, 24], days: 7, mode: 'multi', heroes: [],
+   key: 'resaca-2027', sub: '24 – 30 de junio · movilidad y flexiones suaves', month: 'de junio', ambient: 'embers', music: null,
+   theme: { bg: '#241426', bg2: '#341c38', glow: '#5a3060', acc: '#c86aa8', acc2: '#f0a8d8', door: '#3e2242', mut: '#dcc0d8', gold: '#ffe08a' },
+   plan() { return [{ t: 'Flexiones', n: 20, u: 'reps', push: 1 }, { t: 'Movilidad', n: 5, u: 'min' }]; } },
+ { id: 'olas', repeat: true, chip: 'Olas', name: 'Olas y Abdominales', h1: ['OLAS Y', 'ABDOMINALES'], start: [2027, 6, 1], days: 31, mode: 'multi',
+   key: 'olas-2027', sub: '1 – 31 de julio · abdomen y flexiones', month: 'de julio', ambient: 'snow', music: null,
+   theme: { bg: '#062538', bg2: '#0a3550', glow: '#13607e', acc: '#1fb5c8', acc2: '#7ee8f0', door: '#0d3d58', mut: '#a6d6e4', gold: '#ffe08a' },
+   plan(d) { if (d === 31) return [{ t: 'Gran ola: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Plancha', n: 180, u: 'seg' }];
+     const it = [{ t: 'Flexiones', n: 14 + Math.round((d - 1) * 26 / 29), u: 'reps', push: 1 }, { t: 'Plancha', n: 30 + (d - 1) * 5, u: 'seg' }];
+     if (d % 3 === 0) it.push({ t: 'Abdominales 2×14', n: 28, u: 'reps' }); return it; } },
+ { id: 'vacaciones', bridge: true, weekly: true, chip: 'Vacaciones', name: 'Modo Vacaciones', h1: ['MODO', 'VACACIONES'], start: [2027, 7, 1], days: 31, mode: 'multi', heroes: [],
+   key: 'vacaciones-2027', sub: '1 – 31 de agosto · mínimo 3 días por semana', month: 'de agosto', ambient: 'petals', music: null,
+   theme: { bg: '#0a2a24', bg2: '#0f3a32', glow: '#1f6a58', acc: '#20b090', acc2: '#7ee0c8', door: '#124438', mut: '#a8d8cc', gold: '#ffe08a' },
+   plan() { return [{ t: 'Flexiones', n: 30, u: 'reps', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }]; } },
+ { id: 'cole', repeat: true, chip: 'Cole', name: 'Vuelta al Cole', h1: ['VUELTA', 'AL COLE'], start: [2027, 8, 1], days: 30, mode: 'multi',
+   key: 'cole-2027', sub: '1 – 30 de septiembre · cuerpo entero', month: 'de septiembre', ambient: 'petals', music: null,
+   theme: { bg: '#1a1f2e', bg2: '#242b40', glow: '#3a4a7a', acc: '#f2c12e', acc2: '#ffe27a', door: '#2a3352', mut: '#c0c8e0', gold: '#ffe08a' },
+   plan(d) { if (d === 1 || d === 30) return [{ t: (d === 1 ? 'Prueba inicial' : 'Examen final') + ': máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Sentadillas', n: 50, u: 'reps' }, { t: 'Plancha', n: 60, u: 'seg' }];
+     return [{ t: 'Flexiones', n: Math.round(20 + (d - 2) * 30 / 27), u: 'reps', push: 1 }, { t: 'Sentadillas', n: r5(30 + (d - 2) * 50 / 27), u: 'reps' }, { t: 'Plancha', n: r5(30 + (d - 2) * 60 / 27), u: 'seg' }]; } },
+ { id: 'halloween', repeat: true, chip: 'Halloween', name: 'Halloween de Hierro', h1: ['HALLOWEEN', 'DE HIERRO'], start: [2027, 9, 1], days: 31, mode: 'multi',
+   key: 'halloween-2027', sub: '1 – 31 de octubre · piernas de monstruo', month: 'de octubre', ambient: 'embers', music: null,
+   theme: { bg: '#160d1e', bg2: '#22132e', glow: '#4a2a5a', acc: '#ff7a1a', acc2: '#ffb05a', door: '#2a1838', mut: '#cbb0d8', gold: '#ffd166' },
+   plan(d) { if (d === 31) return [{ t: 'Noche de Halloween: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Sentadillas', n: 150, u: 'reps' }];
+     return SID('invernal').plan(d); } },
+ { id: 'motores', bridge: true, chip: 'Motores', name: 'Calentando Motores', h1: ['CALENTANDO', 'MOTORES'], start: [2027, 10, 1], days: 30, mode: 'multi', heroes: [],
+   key: 'motores-2027', sub: '1 – 30 de noviembre · preparación del Adviento', month: 'de noviembre', ambient: 'snow', music: null,
+   theme: { bg: '#1c1c1c', bg2: '#2a2a2a', glow: '#4a4a4a', acc: '#e3312b', acc2: '#ff7a6a', door: '#333', mut: '#c8c8c8', gold: '#ffd166' },
+   plan(d) { if (d % 7 === 0) return [{ t: 'Prueba semanal: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }];
+     return [{ t: 'Flexiones', n: 30, u: 'reps', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }]; } },
+ { id: 'adviento27', repeat: true, gold: true, heroBy: 'reps', chip: 'Adviento 27', name: 'Adviento 2027', h1: ['ADVIENTO', '2027'], start: [2027, 11, 1], days: 24, mode: 'multi',
+   key: 'adviento-2027', sub: '1 – 24 de diciembre · Mercenarios dorados', month: 'de diciembre', ambient: 'snow', music: 'xmas',
+   theme: { bg: '#1e1608', bg2: '#2e220c', glow: '#6a4e14', acc: '#d4a017', acc2: '#ffd34a', door: '#3a2c10', mut: '#e0cfa0', gold: '#ffe08a' },
+   plan(d) { return [{ t: 'Flexiones', n: REPS0[d - 1], u: 'reps', push: 1 }]; } },
 ];
 const SID = id => SEASONS.find(x => x.id === id);
 const H = (img, day, name, quote, anim, bg, fx, extra = {}) => ({ img, day, name, quote, anim, bg, fx, ...extra });
@@ -655,6 +742,65 @@ SID('fallas').heroes = [
 ];
 
 /* ===================== ESTADO Y FECHAS ===================== */
+
+const H2 = (img, day, name, quote, anim, bg, fx, extra = {}) => ({ img, set: 's2', day, name, quote, anim, bg, fx, ...extra });
+const A2 = (img, at, name, quote, anim, bg, fx) => ({ img, set: 's2', at, name, quote, anim, bg, fx });
+SID('summer').heroes = [
+ A2('novato', 50, 'EL NOVATO NEÓN', '¡Sube al ring, novato! El verano ya calienta.', 'impact', '#ff3ea5', '¡SLAM!'),
+ A2('mascaron', 100, 'MASCARÓN TROPICAL', 'Cien. Mi máscara se quita el sombrero.', 'kiai', '#1fb5c8', '¡ZAS!'),
+ A2('huracana', 150, 'LA HURACANA', '150 flexiones: soy viento, tú eres tormenta.', 'kiai', '#7b4bd6', '¡FIUUU!'),
+ A2('sumo', 250, 'SUMO SALADO', '250. Hasta yo me estoy quedando en forma.', 'impact', '#e3312b', '¡BUM!'),
+ A2('doctorllave', 300, 'DOCTOR LLAVE', '300. Diagnóstico: brazos de acero.', 'kiai', '#2fbf71', '¡CRACK!'),
+ A2('tsunami', 400, 'LAS GEMELAS TSUNAMI', '400. Doble ola, doble esfuerzo.', 'impact', '#3a7bd5', '¡SPLASH!'),
+ A2('socorrista', 500, 'EL SOCORRISTA SALVAJE', 'Mitad del reto: nadie se ahoga en este ring.', 'kiai', '#ff8a00', '¡PIIII!'),
+ A2('piledriver', 600, 'MAMÁ PILEDRIVER', '600. Así se hacen las flexiones en mi casa.', 'impact', '#f36b9a', '¡PLOF!'),
+ A2('clavicula', 650, 'CAPITÁN CLAVÍCULA', '650. Hombros firmes, capitán.', 'kiai', '#c8352c', '¡CLONK!'),
+ A2('bestia', 700, 'LA BESTIA DEL CHIRINGUITO', '700. Te invito a una horchata cuando acabes.', 'impact', '#8a5a2e', '¡GRRR!'),
+ A2('rayo', 800, 'RAYO MEDITERRÁNEO', '800. Más rápido que un levante de agosto.', 'kiai', '#ffd34a', '¡ZIIING!'),
+ A2('paella', 900, 'EL GRAN PAELLA', '900. Esto lleva su punto de socarrat.', 'impact', '#e0a020', '¡CHOF!'),
+ A2('campeon', 1000, 'EL CAMPEÓN DEL CINTURÓN DE ORO', '¡Y el nuevo campeón del verano eres tú!', 'final', '#0b2a33', '¡CAMPEÓN!'),
+];
+SID('sanjuan').heroes = [
+ H2('chispa', 2, 'CHISPA', 'Empieza el fuego: un día, dos chispas.', 'kiai', '#ffb04a', '¡CHISS!'),
+ H2('bengala', 5, 'CAPITÁN BENGALA', 'Cinco días brillando como una bengala.', 'impact', '#ff5a2a', '¡FSSSS!'),
+ H2('sirena', 8, 'LA SIRENA DE LA MALVARROSA', 'Ocho días. La playa ya te espera.', 'kiai', '#1fb5c8', '¡PLASH!'),
+ H2('petardo', 11, 'MISTER PETARDO', 'Once días y sin apagarte. ¡Pum!', 'impact', '#e3312b', '¡PUM!'),
+ H2('brasa', 14, 'BRASA', 'Catorce días ardiendo por dentro.', 'kiai', '#ff8a00', '¡FOOM!'),
+ H2('traca', 17, 'DOÑA TRACA', 'Diecisiete días de traca continua.', 'impact', '#c8352c', '¡TRA-TRA-TRA!'),
+ H2('vigia', 20, 'EL VIGÍA DE LA PLAYA', 'Veinte días. Desde aquí se ve la hoguera.', 'kiai', '#3a7bd5', '¡ALERTA!'),
+ H2('guardiana', 23, 'LA GUARDIANA DE LA HOGUERA', 'Nit de Sant Joan: salta la hoguera, campeón.', 'final', '#1d0f2e', '¡SANT JOAN!'),
+];
+SID('olas').heroes = [
+ H2('triton', 3, 'TRITÓN', 'Tres días surfeando. Sopla la caracola.', 'kiai', '#1fb5c8', '¡BRUUU!'),
+ H2('sirenita', 7, 'LA SIRENA', 'Siete días. Tu abdomen ya canta.', 'impact', '#7ee8f0', '¡LA-LA!'),
+ H2('anfitrite', 11, 'ANFITRITE', 'Once días. La reina del mar te saluda.', 'kiai', '#3a7bd5', '¡OLA!'),
+ H2('jason', 15, 'JASÓN', 'Quince días: el vellocino de oro está cerca.', 'impact', '#e0a020', '¡AL ABORDAJE!'),
+ H2('ulises', 19, 'ULISES', 'Diecinueve días y sin escuchar a las sirenas.', 'kiai', '#2fbf71', '¡TIERRA!'),
+ H2('kraken', 23, 'EL KRAKEN', 'Veintitrés días. Ocho brazos y ninguno como los tuyos.', 'impact', '#7b4bd6', '¡SPLOOSH!'),
+ H2('ballena', 27, 'LA BALLENA BLANCA', 'Veintisiete días. Nadie te pesca.', 'kiai', '#a6d6e4', '¡FSHHH!'),
+ H2('poseidon', 31, 'POSEIDÓN', 'Treinta y un días. El mar entero es tuyo.', 'final', '#062538', '¡TRIDENTE!'),
+];
+SID('cole').heroes = [
+ H2('delegado', 3, 'EL DELEGADO', 'Tres días. ¡Votado por unanimidad!', 'kiai', '#3a7bd5', '¡PRESENTE!'),
+ H2('bibliotecaria', 7, 'LA BIBLIOTECARIA SILENCIOSA', 'Siete días… en silencio, pero sin parar.', 'impact', '#7b4bd6', '¡CHSSST!'),
+ H2('profemates', 11, 'EL PROFE DE MATES', 'Once días. Tus flexiones suman y multiplican.', 'kiai', '#2fbf71', '¡x2!'),
+ H2('conserje', 15, 'EL CONSERJE MULTIUSOS', 'Quince días. Tengo la llave de todo, menos de tu pereza.', 'impact', '#8a6a3e', '¡CLINC!'),
+ H2('jefaestudios', 19, 'LA JEFA DE ESTUDIOS IMPLACABLE', 'Diecinueve días. Sin justificante no se falta.', 'kiai', '#c8352c', '¡A CLASE!'),
+ H2('informatico', 23, 'EL INFORMÁTICO TODOPODEROSO', 'Veintitrés días. ¿Has probado a apagar y encender las piernas?', 'impact', '#1fb5c8', '¡REBOOT!'),
+ H2('directora', 27, 'LA DIRECTORA DE HIERRO', 'Veintisiete días. Matrícula de honor.', 'kiai', '#f2c12e', '¡SOBRESALIENTE!'),
+ H2('equipo', 30, 'EL EQUIPO DIRECTIVO', 'Curso aprobado. El claustro te aplaude.', 'final', '#1a1f2e', '¡APROBADO!'),
+];
+SID('halloween').heroes = [
+ H2('calabaza', 3, 'LA CALABAZA', 'Tres días. ¿Truco o flexión?', 'impact', '#ff7a1a', '¡BUU!'),
+ H2('fantasma', 7, 'EL FANTASMA', 'Siete días. Tus agujetas dan más miedo que yo.', 'kiai', '#c8c8e8', '¡UUUH!'),
+ H2('bruja', 11, 'LA BRUJA', 'Once días. Mi pócima: constancia.', 'impact', '#7b4bd6', '¡ABRACADABRA!'),
+ H2('momia', 15, 'LA MOMIA', 'Quince días. Vendada, pero en forma.', 'kiai', '#e0cfa0', '¡GRRR!'),
+ H2('lobo', 19, 'EL HOMBRE LOBO', 'Diecinueve días. Luna llena, piernas llenas.', 'impact', '#5a4a3a', '¡AUUU!'),
+ H2('criatura', 23, 'LA CRIATURA', 'Veintitrés días. ¡Está vivo… y entrenado!', 'kiai', '#2fbf71', '¡ESTÁ VIVO!'),
+ H2('dracula', 27, 'DRÁCULA', 'Veintisiete días. Te veo con sangre nueva.', 'impact', '#c8352c', '¡MUAJAJA!'),
+ H2('compana', 31, 'LA SANTA COMPAÑA', 'Noche de Halloween. Hasta las ánimas te siguen.', 'final', '#160d1e', '¡BUUUUH!'),
+];
+
 SID('adviento').heroes = [
  {at:50,img:'hemsworth',name:'BILL «THE KID» TIMMONS',quote:'El novato del equipo ya ha entrado en calor. ¡Sigue así!',anim:'impact',bg:'#2fbf71',fx:'¡BANG!'},
  {at:100,img:'couture',name:'TOLL ROAD',quote:'Cien flexiones. Ahora sí que tienes orejas de luchador.',anim:'impact',bg:'#e3312b',fx:'¡CRUNCH!'},
@@ -670,6 +816,11 @@ SID('adviento').heroes = [
  {at:900,img:'stallone',name:'BARNEY ROSS',quote:'900. Bienvenido a los Mercenarios. Solo queda uno.',anim:'impact',bg:'#ff8a00',fx:'¡BOOM!'},
  {at:1000,img:'mcclane',name:'McCLANE',quote:'1.000 flexiones, en camiseta y en Nochebuena. ¡Feliz Navidad, héroe!',anim:'final',bg:'#06140f',fx:'¡FELIZ NAVIDAD!'}
 ];
+SID('adviento').heroes.forEach(h=>h.set='adv');
+const GOLDQ=["¡Volvemos, y esta vez en oro!", "Cien en oro. Brillas más que nunca.", "El oro se gana repetición a repetición.", "¡Músculos de oro macizo!", "Técnica dorada, ni una flexión regalada.", "Hasta yo me inclino ante tanto brillo.", "La mitad, y ni un arañazo en el oro.", "Te vigilo… y me deslumbras.", "Volverás mañana. En oro.", "El suelo ya no te teme: te respeta.", "Navidad dorada a la vista.", "Los Mercenarios Dorados te esperan.", "En camiseta, en Nochebuena y en oro. ¡Leyenda!"];
+SID('adviento27').heroes=SID('adviento').heroes.map((h,i)=>({...h,quote:GOLDQ[i]||h.quote,fx:h.anim==='final'?'¡NAVIDAD DORADA!':h.fx}));
+['invernal','sanvalentin','fallas'].forEach(id=>SID(id).heroes.forEach(h=>h.set='s'));
+SEASONS.forEach(x=>(x.heroes||[]).forEach(h=>h._s=x));
 const REPS=[20,50,10,30,60,20,40,20,70,30,20,60,20,80,30,40,20,60,30,100,30,60,20,80];
 const TOTAL=REPS.reduce((a,b)=>a+b,0);
 const C=540.35;
@@ -690,7 +841,20 @@ SEASONS.forEach(s=>{
  ST[s.id].seen=new Set(store.get(s.key+'-heroes',[]));
 });
 function save(s){const st=ST[s.id];if(s.mode==='reps')store.set(s.key,[...st.done]);else store.set(s.key,{items:st.items,max:st.max});store.set(s.key+'-heroes',[...st.seen])}
-const itemsOf=(s,d)=>s.mode==='reps'?[{t:'Flexiones',n:REPS[d-1],u:'reps',push:1}]:s.plan(d);
+const LV={base:{m:1,c:0,l:'Base'},p20:{m:1.2,c:0,l:'+20 %'},p40:{m:1.4,c:0,l:'+40 %'},comb:{m:1,c:1,l:'Combinado'},comb20:{m:1.2,c:1,l:'Combinado +20 %'}};
+const lvKey=s=>s.repeat?store.get(s.key+'-level',null):null;
+const lvl=s=>LV[lvKey(s)||'base'];
+const isGold=s=>!!s&&(s.gold||(s.repeat&&!!lvKey(s)&&lvKey(s)!=='base'));
+const EASY=['abiertas','diamante','declinadas'],HARD=['en pica','con palmada','arquero'];
+function applyLevel(s,d,items){const L=lvl(s);if(L.m===1&&!L.c)return items;const out=[];
+ items.forEach(x=>{const y={...x};if((x.u==='reps'||x.u==='seg')&&L.m!==1)y.n=Math.max(5,Math.round(x.n*L.m/5)*5);
+  if(L.c&&x.push&&x.u==='reps'){const n=y.n;let parts;
+   if(n>=60)parts=[['',.5],[EASY[d%3],.3],[EASY[(d+1)%3],.2]];else if(n>=30)parts=[['',.5],[EASY[d%3],.25],[HARD[d%3],.25]];else parts=[[HARD[d%3],.5],[EASY[(d+1)%3],.5]];
+   let rest=n;parts.forEach(([v,f],k)=>{const q=k===parts.length-1?rest:Math.round(n*f);rest-=q;if(q>0)out.push({t:'Flexiones'+(v?' '+v:''),n:q,u:'reps',push:1})})}
+  else out.push(y)});return out}
+const itemsOf=(s,d)=>s.mode==='reps'?[{t:'Flexiones',n:REPS[d-1],u:'reps',push:1}]:applyLevel(s,d,s.plan(d));
+const byReps=s=>s.mode==='reps'||s.heroBy==='reps';
+function seasonTotal(s){if(s.mode==='reps')return TOTAL;let n=0;for(let d=1;d<=s.days;d++)itemsOf(s,d).forEach(x=>{if(x.push&&x.u==='reps')n+=x.n});return n}
 const doneItems=(s,d)=>s.mode==='reps'?(ST[s.id].done.has(d)?[0]:[]):(ST[s.id].items[d]||[]);
 const dayDone=(s,d)=>s.mode==='reps'?ST[s.id].done.has(d):doneItems(s,d).length>=itemsOf(s,d).length;
 const daysDone=s=>{let n=0;for(let d=1;d<=s.days;d++)if(dayDone(s,d))n++;return n};
@@ -705,9 +869,19 @@ function progress(s){ // fracción de la temporada
  if(s.mode==='reps')return advReps()/TOTAL;
  let t=0,k=0;for(let d=1;d<=s.days;d++){t+=itemsOf(s,d).length;k+=doneItems(s,d).length}return t?k/t:0;
 }
-const heroMetric=s=>s.mode==='reps'?advReps():daysDone(s);
-const heroNeed=h=>h.at??h.day;
-function streakAll(){let d=new Date(NOW),n=0,first=true;for(let k=0;k<400;k++){const sd=at(d);const ok=sd&&dayDone(sd[0],sd[1]);if(ok)n++;else if(!first)break;first=false;d.setDate(d.getDate()-1)}return n}
+const heroMetric=s=>s.mode==='reps'?advReps():s.heroBy==='reps'?seasonPush(s):daysDone(s);
+const heroNeed=h=>h.at!=null?(h._s&&h._s.mode!=='reps'?Math.round(h.at*lvl(h._s).m/10)*10:h.at):h.day;
+function covered(s,d){if(dayDone(s,d))return true;if(!s.weekly)return false;
+ const w0=Math.floor((d-1)/7)*7+1,w1=Math.min(s.days,w0+6);let done=0;for(let x=w0;x<=w1;x++)if(dayDone(s,x))done++;if(done>=3)return true;
+ const T=dayIdx(s);if(T>=w0&&T<=w1)return done+(w1-T+1)>=3;return false}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let COMODIN={};
+function streakAll(){const used={};let d=new Date(NOW),n=0,first=true;
+ for(let k=0;k<500;k++){const sd=at(d);let ok=sd&&covered(sd[0],sd[1]);
+  if(!ok&&!first&&sd){const m=ymd(d).slice(0,7);if(!used[m]){const p=new Date(d);p.setDate(p.getDate()-1);const ps=at(p);if(ps&&covered(ps[0],ps[1])){used[m]=ymd(d);ok=true}}}
+  if(ok)n++;else if(!first)break;first=false;d.setDate(d.getDate()-1)}
+ COMODIN=used;return n}
+function comodinTxt(){const m=ymd(NOW).slice(0,7),u=COMODIN[m];const mes=MES[NOW.getMonth()];return u?`Comodín de ${mes}: usado el día ${+u.slice(8)}`:`Comodín de ${mes}: disponible`}
 function at(date){for(const s of SEASONS){const st=new Date(s.start[0],s.start[1],s.start[2]);const k=Math.round((date-st)/864e5)+1;if(k>=1&&k<=s.days)return [s,k]}return null}
 function streak(s){const T=dayIdx(s);let d=Math.min(T,s.days),n=0;if(d>=1&&!dayDone(s,d))d--;while(d>=1&&dayDone(s,d)){n++;d--}return n}
 
@@ -753,7 +927,7 @@ function message(pct,ok,it){
   return 'Tú puedes. Hazlas bien, pecho al suelo.';}
  if(it.some(x=>x.u==='max'))return '¡Día de prueba! Calienta bien y da todo lo que tengas.';
  if(it.some(x=>x.u==='min'))return 'Día de descarga: flexiones de mantenimiento y estirar.';
- return {turron:'Mantenimiento navideño: 20 y 20, y a por el turrón.',puente:'Un día de enlace. Mantén la racha viva.',polvora:'Calentando la pólvora para Fallas. Constancia antes que intensidad.',primavera:'Primavera en forma: que no se pierda lo ganado.',invernal:'Piernas de vikingo: baja profundo, sube con fuerza.',sanvalentin:'Abdomen firme, espalda recta. Respira en la plancha.',fallas:'¡Mascletà! Explosivo y sin pausa: que retumbe el suelo.'}[S.id]||'¡Vamos!';
+ return {summer:'Al ring: cada flexión cuenta para el cinturón.',chiringuito:'Mantenimiento con vistas al mar.',sanjuan:'¡Pim pam! Cardio y piernas hasta la hoguera.',resaca:'Día suave: muévete y mantén la racha.',olas:'Abdomen firme como una tabla de surf.',vacaciones:'Tres días por semana y la racha sigue viva.',cole:'Nuevo curso, nuevo récord.',halloween:'Piernas de monstruo: baja profundo.',motores:'Calentando motores para el Adviento.',adviento27:'Adviento dorado: a por las 1.000 y más.',turron:'Mantenimiento navideño: 20 y 20, y a por el turrón.',puente:'Un día de enlace. Mantén la racha viva.',polvora:'Calentando la pólvora para Fallas. Constancia antes que intensidad.',primavera:'Primavera en forma: que no se pierda lo ganado.',invernal:'Piernas de vikingo: baja profundo, sube con fuerza.',sanvalentin:'Abdomen firme, espalda recta. Respira en la plancha.',fallas:'¡Mascletà! Explosivo y sin pausa: que retumbe el suelo.'}[S.id]||'¡Vamos!';
 }
 const unitTxt=x=>x.u==='seg'?`${x.n} s`:x.u==='min'?`${x.n} min`:x.u==='max'?'Máx.':`${x.n}`;
 function itemList(d){
@@ -771,9 +945,10 @@ function renderToday(){
  if(S.mode==='reps'){
   el.innerHTML=`<div class="lbl">HOY · ${TODAY} DE DICIEMBRE</div><div class="reps">${it[0].n}<small>flexiones</small></div><p class="msg">${message(pct,ok,it)}</p>
   <button class="btn ${ok?'done':''}" id="go">${ok?'✓ Hecho hoy':'¡Hechas! Marcar día '+TODAY}</button>`;
-  if(ok&&healthOn())el.insertAdjacentHTML('beforeend',healthBtn(S,TODAY));
+  if(ok&&healthOn()&&hFreq()==='day')el.insertAdjacentHTML('beforeend',healthBtn(S,TODAY));
+  el.insertAdjacentHTML('beforeend',healthWeekly());
   $('go').onclick=()=>{ok?ask(TODAY):toggleAdv(TODAY,true)};return}
- el.innerHTML=`<div class="lbl">HOY · DÍA ${TODAY} · ${(()=>{const dt=new Date(S.start[0],S.start[1],S.start[2]+TODAY-1);return dt.getDate()+' DE '+MES[dt.getMonth()].toUpperCase()})()}</div><p class="msg">${message(pct,ok,it)}</p>${itemList(TODAY)}${ok?'<div class="okday">✓ Día completado</div>':''}${ok&&healthOn()?healthBtn(S,TODAY):''}`;
+ el.innerHTML=`<div class="lbl">HOY · DÍA ${TODAY} · ${(()=>{const dt=new Date(S.start[0],S.start[1],S.start[2]+TODAY-1);return dt.getDate()+' DE '+MES[dt.getMonth()].toUpperCase()})()}</div><p class="msg">${message(pct,ok,it)}</p>${itemList(TODAY)}${ok?'<div class="okday">✓ Día completado</div>':''}${ok&&healthOn()&&hFreq()==='day'?healthBtn(S,TODAY):''}${healthWeekly()}`;
 }
 function doorTxt(d){const it=itemsOf(S,d);if(S.mode==='reps')return it[0].n+' reps';const m=it.find(x=>x.u==='max');if(m)return 'PRUEBA';if(it.some(x=>x.u==='min'))return 'descarga';return it.length+' ejerc.'}
 function renderGrid(){
@@ -784,10 +959,11 @@ function renderGrid(){
 function render(){
  TODAY=dayIdx(S);
  const pct=progress(S);
- if(S.mode==='reps'){const s=advReps();$('done').textContent=fmt(s);$('of').textContent='de 1.000 flexiones';$('left').textContent=s>=TOTAL?'¡Reto completado!':'Faltan '+fmt(TOTAL-s)}
+ if(byReps(S)){const s=S.mode==='reps'?advReps():seasonPush(S),T=seasonTotal(S);$('done').textContent=fmt(s);$('of').textContent='de '+fmt(T)+' flexiones';$('left').textContent=s>=T?'¡Reto completado!':'Faltan '+fmt(T-s)}
  else{const n=daysDone(S);$('done').textContent=n;$('of').textContent=S.days===1?'de 1 día':`de ${S.days} días`;$('left').textContent=n>=S.days?(S.bridge?'¡Tramo completado!':'¡Temporada completada!'):(S.days-n===1?'Falta 1 día':`Faltan ${S.days-n} días`)}
  $('arc').style.strokeDashoffset=C*(1-Math.min(1,pct));
- $('sDays').textContent=daysDone(S)+'/'+S.days;$('sStreak').textContent=streakAll();$('sLife').textContent=fmt(lifetime());
+ renderLevelChip();
+ $('sDays').textContent=daysDone(S)+'/'+S.days;$('sStreak').textContent=streakAll();$('comodin').textContent=comodinTxt();$('sLife').textContent=fmt(lifetime());
  renderChips();renderToday();renderGrid();renderHeroes();renderTeaser();
 }
 
@@ -865,6 +1041,7 @@ function sceneSound(s,i){
  if(h.anim==='impact'){sweep(900,0,.4,'sine',.08,200);punch(.42)}
  else if(h.anim==='kiai'){hiss(0,.5,3000,.5,'bandpass');sweep(300,0,.45,'sawtooth',.06,1200);hiss(.75,.15,1500,.9,'bandpass');if(h.glint){tone(2600,1.5,.25,'sine',.12);tone(3500,1.58,.3,'sine',.1)}}
  else{for(let k=0;k<16;k++)tone(400+k*45,k*.1,.08,'square',.06);[1.8,2.3,2.8].forEach(t=>hiss(t,.9,1600,.7))}
+ if(!s.music)return;
  if(s.music==='xmas'){if(h.anim==='final')jingle();else tune(i,h.anim==='impact'?.8:.95)}
  else{const fin=h.anim==='final';setTimeout(()=>{try{Music[s.music](fin)}catch(e){}},fin?200:(h.anim==='impact'?700:850))}
 }
@@ -887,13 +1064,16 @@ function stopMusic(){if(mus&&ac){try{mus.gain.setTargetAtTime(0,ac.currentTime,.
 /* ===================== HÉROES ===================== */
 const pop=$('pop');
 const RAYS=(()=>{const p=[];for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=i%2?58:98;p.push((100+Math.cos(a)*r).toFixed(1)+','+(100+Math.sin(a)*r).toFixed(1))}return p.join(' ')})();
-const thumb=(s,h)=>s.mode==='reps'?`heroes/${h.img}.jpg`:`heroes/s/${h.img}.webp`;
-const cutSrc=(s,h)=>s.mode==='reps'?`heroes/cut/${h.img}.webp`:`heroes/s/${h.img}.webp`;
+const S2READY=new Set([]);
+const pend=h=>h.set==='s2'&&!S2READY.has(h.img);
+const thumb=(s,h)=>h.set==='adv'?`heroes/${h.img}.jpg`:`heroes/${h.set||'s'}/${h.img}.webp`;
+const cutSrc=(s,h)=>h.set==='adv'?`heroes/cut/${h.img}.webp`:`heroes/${h.set||'s'}/${h.img}.webp`;
+const needLbl=(s,h,short)=>byReps(s)?fmt(heroNeed(h))+(short?' flex.':' flexiones'):'Día '+h.day;
 function stageHTML(s,h){
- const cut=`<img src="${cutSrc(s,h)}" alt="">`;
- if(h.anim==='impact')return `<div class="stage impact" style="--sbg:${h.bg}"><svg class="burst" viewBox="0 0 200 200"><polygon fill="#ffe14d" stroke="#000" stroke-width="2.5" points="${RAYS}"/></svg><div class="fx">${h.fx}</div>`+[[-110,-30],[-65,-60],[75,-55],[115,-25]].map(([x,y])=>`<span class="dust" style="--dx:${x}px;--dy:${y}px"></span>`).join('')+`<div class="sh">${cut}</div></div>`;
- if(h.anim==='kiai')return `<div class="stage kiai" style="--sbg:${h.bg}"><div class="lines"></div><div class="sh ghost g2">${cut}</div><div class="sh ghost g1">${cut}</div><div class="sh">${cut}</div>${h.glint?'<svg class="glint" viewBox="0 0 40 40"><path d="M20 0 L23 17 L40 20 L23 23 L20 40 L17 23 L0 20 L17 17Z" fill="#fff"/></svg>':''}<div class="fx">${h.fx}</div></div>`;
- return `<div class="stage final" style="--fbg:${s.theme.glow};--fbg2:${s.theme.bg}"><canvas id="sky"></canvas><div class="count" id="count">0</div><div class="cu">${s.mode==='reps'?'flexiones':'días'}</div><div class="fx">${h.fx}</div><div class="sh">${cut}</div>${s.mode==='reps'?'<div class="flame"></div>':''}</div>`;
+ const cut=`<img src="${cutSrc(s,h)}" alt="">`,G=isGold(s)?' gold':'';
+ if(h.anim==='impact')return `<div class="stage impact${G}" style="--sbg:${h.bg}"><svg class="burst" viewBox="0 0 200 200"><polygon fill="#ffe14d" stroke="#000" stroke-width="2.5" points="${RAYS}"/></svg><div class="fx">${h.fx}</div>`+[[-110,-30],[-65,-60],[75,-55],[115,-25]].map(([x,y])=>`<span class="dust" style="--dx:${x}px;--dy:${y}px"></span>`).join('')+`<div class="sh">${cut}</div></div>`;
+ if(h.anim==='kiai')return `<div class="stage kiai${G}" style="--sbg:${h.bg}"><div class="lines"></div><div class="sh ghost g2">${cut}</div><div class="sh ghost g1">${cut}</div><div class="sh">${cut}</div>${h.glint?'<svg class="glint" viewBox="0 0 40 40"><path d="M20 0 L23 17 L40 20 L23 23 L20 40 L17 23 L0 20 L17 17Z" fill="#fff"/></svg>':''}<div class="fx">${h.fx}</div></div>`;
+ return `<div class="stage final${G}" style="--fbg:${s.theme.glow};--fbg2:${s.theme.bg}"><canvas id="sky"></canvas><div class="count" id="count">0</div><div class="cu">${byReps(s)?'flexiones':'días'}</div><div class="fx">${h.fx}</div><div class="sh">${cut}</div>${h.img==='mcclane'?'<div class="flame"></div>':''}</div>`;
 }
 let skyRun=0;
 function finale(s){
@@ -905,19 +1085,19 @@ function finale(s){
  (function loop(){if(id!==skyRun)return;cx.setTransform(k,0,0,k,0,0);cx.clearRect(0,0,r.width,r.height);cx.fillStyle='#ffffffcc';
   for(const f of flakes){f.y+=f.v;f.x+=Math.sin(f.y/20)*.3;if(f.y>r.height)f.y=-4;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}
   P=P.filter(p=>p.l-->0);for(const p of P){p.vy+=.045;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;cx.globalAlpha=Math.min(1,p.l/40);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,3,3)}cx.globalAlpha=1;requestAnimationFrame(loop)})();
- const el=$('count'),t0=performance.now(),target=s.mode==='reps'?1000:s.days;
+ const el=$('count'),t0=performance.now(),target=byReps(s)?seasonTotal(s):s.days;
  (function up(t){const p=Math.min(1,(t-t0)/1600),v=Math.round(target*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('es-ES',{useGrouping:'always'});if(p<1&&id===skyRun)requestAnimationFrame(up)})(t0);
 }
-const secret=(s,i)=>i>0&&heroMetric(s)<heroNeed(s.heroes[i]);
+const secret=(s,i)=>pend(s.heroes[i])||(i>0&&heroMetric(s)<heroNeed(s.heroes[i]));
 const QBOX='<span class="qq">?</span>';
-const needTxt=(s,h)=>s.mode==='reps'?fmt(h.at)+' flexiones':h.day+(h.day===1?' día completado':' días completados');
+const needTxt=(s,h)=>byReps(s)?fmt(heroNeed(h))+' flexiones':h.day+(h.day===1?' día completado':' días completados');
 function showHero(i,sound,fresh){
  const s=S,h=s.heroes[i];
- pop.querySelector('.kick').textContent=fresh?'¡NUEVO HÉROE DESBLOQUEADO!':'MIEMBRO DEL EQUIPO';
+ pop.querySelector('.kick').textContent=fresh?(isGold(s)?'¡HÉROE DORADO DESBLOQUEADO!':'¡NUEVO HÉROE DESBLOQUEADO!'):(isGold(s)?'MIEMBRO DORADO DEL EQUIPO':'MIEMBRO DEL EQUIPO');
  $('popArt').innerHTML=stageHTML(s,h);$('popName').textContent=h.name;$('popQuote').textContent=h.quote;
- $('popAt').textContent=s.mode==='reps'?fmt(h.at)+' flexiones conseguidas':needTxt(s,h);
+ $('popAt').textContent=byReps(s)?fmt(heroNeed(h))+' flexiones conseguidas':needTxt(s,h);
  const musName={xmas:'Jingle Bells',viking:'Tema vikingo',valentine:'Vals de San Valentín',pasodoble:'Pasodoble fallero'}[s.music];
- $('popMusic').textContent='🎵 Sonando: '+musName;$('popMusic').classList.toggle('on',!!sound);
+ $('popMusic').textContent='🎵 Sonando: '+musName;$('popMusic').classList.toggle('on',!!sound&&!!s.music);
  pop.classList.add('on');
  const st=pop.querySelector('.stage');requestAnimationFrame(()=>{st.classList.add('play');if(h.anim==='final')finale(s)});
  if(sound)sceneSound(s,i);
@@ -927,17 +1107,18 @@ $('popClose').onclick=closePop;pop.onclick=e=>{if(e.target===pop)closePop()};
 $('heroes').onclick=e=>{const b=e.target.closest('.hero');if(b&&!b.classList.contains('locked')){unlockAudio();showHero(+b.dataset.h,true)}};
 function checkHeroes(celebrateNow){
  const s=S,m=heroMetric(s),st=ST[s.id];let last=-1;
- s.heroes.forEach((h,i)=>{if(m>=heroNeed(h)&&!st.seen.has(heroNeed(h))){st.seen.add(heroNeed(h));last=i}});
+ s.heroes.forEach((h,i)=>{if(!pend(h)&&m>=heroNeed(h)&&!st.seen.has(heroNeed(h))){st.seen.add(heroNeed(h));last=i}});
  save(s);
  if(last>=0){setTimeout(()=>{if(S!==s)return;showHero(last,celebrateNow,true);if(celebrateNow&&s.heroes[last].anim!=='final')setTimeout(()=>burst(160),500)},celebrateNow?350:300)}
 }
 function renderHeroes(){
  const s=S,m=heroMetric(s);
- if(!s.heroes.length){$('heroes').innerHTML='';$('heroLegend').textContent='En los tramos de enlace no hay personajes. Vuelve a la portada (⌂) para ver los de cada temporada.';return}
+ if(!s.heroes.length){$('shareBtn').hidden=!(progress(s)>0);$('heroes').innerHTML='';$('heroLegend').textContent='En los tramos de enlace no hay personajes. Vuelve a la portada (⌂) para ver los de cada temporada.';return}
  $('heroes').innerHTML=s.heroes.map((h,i)=>{const ok=m>=heroNeed(h),hid=secret(s,i);
-  if(hid)return `<button class="hero locked hid" data-h="${i}" aria-disabled="true"><span class="hi"></span><span class="hn">???</span><span class="ha">${s.mode==='reps'?fmt(h.at)+' flexiones':'Día '+h.day}</span></button>`;
-  return `<button class="hero ${ok?'':'locked peek'} ${s.mode==='reps'?'':'cb'}" data-h="${i}" ${ok?'':'aria-disabled="true"'} style="--hb:${h.bg}"><span class="hi"><img src="${thumb(s,h)}" alt="${esc(h.name)}" loading="lazy" decoding="async"></span><span class="hn">${esc(h.name)}</span><span class="ha">${s.mode==='reps'?fmt(h.at)+' flexiones':'Día '+h.day}</span></button>`}).join('');
- $('heroLegend').textContent=s.mode==='reps'?'13 héroes por reclutar, uno cada dos días si no fallas. El último, a las 1.000. Toca uno desbloqueado para volver a ver su animación.'
+  if(hid)return `<button class="hero locked hid" data-h="${i}" aria-disabled="true"><span class="hi"></span><span class="hn">???</span><span class="ha">${needLbl(s,h)}</span></button>`;
+  return `<button class="hero ${ok?'':'locked peek'} ${h.set==='adv'?'':'cb'} ${ok&&isGold(s)?'gold':''}" data-h="${i}" ${ok?'':'aria-disabled="true"'} style="--hb:${h.bg}"><span class="hi"><img src="${thumb(s,h)}" alt="${esc(h.name)}" loading="lazy" decoding="async"></span><span class="hn">${esc(h.name)}</span><span class="ha">${needLbl(s,h)}</span></button>`}).join('');
+ $('shareBtn').hidden=!(progress(s)>0);
+ $('heroLegend').textContent=byReps(s)?`${s.heroes.length} héroes por reclutar, uno cada dos días si no fallas. El último, a las ${fmt(heroNeed(s.heroes[s.heroes.length-1]))}.${isGold(s)?' Versión dorada.':''} Toca uno desbloqueado para volver a ver su animación.`
   :`${s.heroes.length} héroes: cada uno llega al completar el número de días que indica. Toca uno desbloqueado para volver a verlo con su música.`;
 }
 
@@ -952,12 +1133,12 @@ function renderTeaser(){
  if(!S.heroes.length){$('tabCount').textContent='—';$('teaser').innerHTML=`<span class="tf" style="display:grid;place-content:center;font:400 30px Anton;background:var(--red);color:#fff">↔</span><span><b>TRAMO DE ENLACE</b><small>Sin héroes: aquí sumas días activos y mantienes la racha</small></span><span class="ar">›</span>`;const nx=SEASONS[SEASONS.indexOf(S)+1];$('heroSub').textContent=S.name+' · tramo de enlace';$('next').innerHTML=nx?`Los próximos héroes llegan con <b>${esc(nx.name)}</b>.`:'Tus héroes siguen en cada temporada: elígela arriba.';return}
  const s=S,m=heroMetric(s),hs=s.heroes,got=hs.filter(h=>m>=heroNeed(h)).length,nx=hs.find(h=>m<heroNeed(h)),lastGot=[...hs].reverse().find(h=>m>=heroNeed(h));
  $('tabCount').textContent=got+'/'+hs.length;
- const show=nx||lastGot,unit=s.mode==='reps'?'flexiones':'días';
+ const show=nx||lastGot,unit=byReps(s)?'flexiones':'días';
  const showSecret=nx&&secret(s,hs.indexOf(nx));
- $('teaser').innerHTML=`<span class="tf ${nx&&!showSecret?'lk':''} ${s.mode==='reps'?'':'cb'}">${showSecret?'<span class="qt">?</span>':`<img src="${thumb(s,show)}" alt="">`}</span><span><b>TUS HÉROES · ${got}/${hs.length}</b><small>${nx?'Próximo héroe en '+fmt(heroNeed(nx)-m)+' '+(heroNeed(nx)-m===1?unit.replace(/s$/,''):unit):'¡Equipo completo!'}</small></span><span class="ar">›</span>`;
+ $('teaser').innerHTML=`<span class="tf ${nx&&!showSecret?'lk':''} ${show.set==='adv'?'':'cb'}">${showSecret?'<span class="qt">?</span>':`<img src="${thumb(s,show)}" alt="">`}</span><span><b>TUS HÉROES · ${got}/${hs.length}</b><small>${nx?'Próximo héroe en '+fmt(heroNeed(nx)-m)+' '+(heroNeed(nx)-m===1?unit.replace(/s$/,''):unit):'¡Equipo completo!'}</small></span><span class="ar">›</span>`;
  const from=lastGot?heroNeed(lastGot):0;
  $('heroSub').textContent=`${s.name} · ${got} de ${hs.length} reclutados`;
- $('next').innerHTML=nx?`Próximo héroe a ${s.mode==='reps'?'las':'los'} <b>${fmt(heroNeed(nx))}</b> ${unit} · te faltan <b>${fmt(heroNeed(nx)-m)}</b><div class="bar"><i style="width:${Math.round((m-from)/(heroNeed(nx)-from)*100)}%"></i></div>`:'<b>¡Has reclutado a todo el equipo!</b>';
+ $('next').innerHTML=nx?`Próximo héroe a ${byReps(s)?'las':'los'} <b>${fmt(heroNeed(nx))}</b> ${unit} · te faltan <b>${fmt(heroNeed(nx)-m)}</b><div class="bar"><i style="width:${Math.round((m-from)/(heroNeed(nx)-from)*100)}%"></i></div>`:'<b>¡Has reclutado a todo el equipo!</b>';
 }
 
 /* ===================== ARRANQUE ===================== */
@@ -997,7 +1178,7 @@ $('hOn').checked=healthOn();$('hOn').addEventListener('change',e=>{store.set('he
 
 /* ===================== PANTALLA DE ENTRADA ===================== */
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const FOCUS={turron:'20 flexiones y 20 sentadillas al día · prueba de máximo en Nochevieja',puente:'Un día de enlace: flexiones, sentadillas y plancha',polvora:'25 flexiones + plancha, burpees en días alternos',primavera:'Mantenimiento: flexiones, sentadillas, plancha y prueba semanal',adviento:'1.000 flexiones en 24 días · 13 mercenarios',invernal:'Piernas + 30 flexiones diarias · 10 vikingos',sanvalentin:'Abdomen + flexiones · 7 dioses del amor',fallas:'Mascletà diaria · 8 personajes falleros'};
+const FOCUS={summer:'Las 1.000 del Adviento con nivel · 13 luchadores',chiringuito:'Flexiones, abdominales y plancha de mantenimiento',sanjuan:'Cardio y piernas · 8 superhéroes del fuego',resaca:'Movilidad y flexiones suaves',olas:'Abdomen y flexiones · 8 leyendas del mar',vacaciones:'Mínimo 3 días por semana: la racha cuenta por semanas',cole:'Cuerpo entero con prueba inicial y final · 8 héroes del claustro',halloween:'Piernas de monstruo · 8 monstruos clásicos',motores:'Preparación del Adviento con prueba semanal',adviento27:'1.000 flexiones con nivel · Mercenarios dorados',turron:'20 flexiones y 20 sentadillas al día · prueba de máximo en Nochevieja',puente:'Un día de enlace: flexiones, sentadillas y plancha',polvora:'25 flexiones + plancha, burpees en días alternos',primavera:'Mantenimiento: flexiones, sentadillas, plancha y prueba semanal',adviento:'1.000 flexiones en 24 días · 13 mercenarios',invernal:'Piernas + 30 flexiones diarias · 10 vikingos',sanvalentin:'Abdomen + flexiones · 7 dioses del amor',fallas:'Mascletà diaria · 8 personajes falleros'};
 function sStatus(s){const d=dayIdx(s),n=daysDone(s);
  if(n===s.days)return ['done','Completada ✓'];
  if(d===0){const st=new Date(s.start[0],s.start[1],s.start[2]),k=Math.round((st-NOW)/864e5);return ['soon',k===1?'Empieza mañana':`En ${k} días`]}
@@ -1006,23 +1187,24 @@ function sStatus(s){const d=dayIdx(s),n=daysDone(s);
 const sDates=s=>{const a=new Date(s.start[0],s.start[1],s.start[2]),b=new Date(a);b.setDate(b.getDate()+s.days-1);if(s.days===1)return `${a.getDate()} de ${MES[a.getMonth()]} ${a.getFullYear()}`;return a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} de ${MES[b.getMonth()]} ${b.getFullYear()}`:`${a.getDate()} de ${MES[a.getMonth()]} – ${b.getDate()} de ${MES[b.getMonth()]} ${b.getFullYear()}`};
 const sbg=s=>`linear-gradient(150deg,${s.theme.acc} 0%,${s.theme.glow} 55%,${s.theme.bg} 100%)`;
 function renderIntro(){
- renderHealthBack();
+ renderHealthBack();renderBk();
+ document.querySelectorAll('input[name=hf]').forEach(r=>r.checked=r.value===hFreq());$('hFreq').hidden=!healthOn();
  $('inLife').textContent=fmt(lifetime());
  const cur=byDate();$('inGo').textContent=`Entrar · ${cur.name} →`;
  $('inCards').innerHTML=SEASONS.map(s=>{const [k,txt]=sStatus(s),m=heroMetric(s),pct=Math.round(progress(s)*100);
   if(s.bridge)return `<article class="scard br" style="--sb:${sbg(s)}"><div class="top"><div><h3><span class="lnk">↔ ENLACE</span>${esc(s.name)}</h3><div class="dt">${sDates(s)}</div><div class="foc">${FOCUS[s.id]}</div></div><span class="badge ${k}">${txt}</span></div>${k!=='soon'?`<div class="pb" style="margin-top:10px"><i style="width:${pct}%"></i></div>`:''}<div class="act"><button type="button" class="p" data-enter="${s.id}">${k==='soon'?'Ver por dentro':'Entrar'}</button><button type="button" class="s" data-prev="${s.id}">Avance</button></div></article>`;
-  const strip=s.heroes.map((h,i)=>secret(s,i)?'<span class="qs">?</span>':`<img src="${s.mode==='reps'?'heroes/cut/'+h.img+'.webp':'heroes/s/'+h.img+'.webp'}" alt="" loading="lazy">`).join('');
+  const strip=s.heroes.map((h,i)=>secret(s,i)?'<span class="qs">?</span>':`<img src="${cutSrc(s,h)}" alt="" loading="lazy" class="${isGold(s)?'goldimg':''}">`).join('');
   return `<article class="scard" style="--sb:${sbg(s)}"><div class="top"><div><h3>${esc(s.name)}</h3><div class="dt">${sDates(s)}</div><div class="foc">${FOCUS[s.id]}</div></div><span class="badge ${k}">${txt}</span></div>
   <div class="strip">${strip}</div>${k!=='soon'?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}
   <div class="act"><button type="button" class="p" data-enter="${s.id}">${k==='soon'?'Ver por dentro':'Entrar'}</button><button type="button" class="s" data-prev="${s.id}">Avance</button></div></article>`}).join('');
 }
 function openIntro(){renderIntro();$('intro').classList.remove('off');$('intro').scrollTo({top:0})}
 function enterSeason(id){const f=SEASONS.find(x=>x.id===id);if(f){S=f;try{sessionStorage.setItem('sel',S.id)}catch(_){}applyTheme();ambientInit();render();$('p0').scrollTo({top:0});goPage(0)}
- $('pv').classList.remove('on');stopMusic();$('intro').classList.add('off');checkHeroes(false)}
+ $('pv').classList.remove('on');stopMusic();$('intro').classList.add('off');checkHeroes(false);if(S.repeat&&!lvKey(S))setTimeout(()=>openLevel(S),350)}
 const itemTxt=x=>x.u==='max'?esc(x.t):`${unitTxt(x)} ${esc(x.t.toLowerCase())}`;
 function openPreview(id){
  const s=SEASONS.find(x=>x.id===id);if(!s)return;const [,txt]=sStatus(s);
- const heroes=s.heroes.map((h,i)=>secret(s,i)?`<figure><span class="qp">?</span><figcaption>???<small>${s.mode==='reps'?fmt(h.at)+' flex.':'Día '+h.day}</small></figcaption></figure>`:`<figure><img src="${s.mode==='reps'?'heroes/cut/'+h.img+'.webp':'heroes/s/'+h.img+'.webp'}" alt=""><figcaption>${esc(h.name)}<small>${s.mode==='reps'?fmt(h.at)+' flex.':'Día '+h.day}</small></figcaption></figure>`).join('');
+ const heroes=s.heroes.map((h,i)=>secret(s,i)?`<figure><span class="qp">?</span><figcaption>???<small>${needLbl(s,h,1)}</small></figcaption></figure>`:`<figure><img src="${cutSrc(s,h)}" alt="" class="${isGold(s)?'goldimg':''}"><figcaption>${esc(h.name)}<small>${needLbl(s,h,1)}</small></figcaption></figure>`).join('');
  const shown=Array.from({length:Math.min(7,s.days)},(_,i)=>i+1);
  const rows=shown.map(d=>`<tr><td>Día ${d}</td><td>${itemsOf(s,d).map(itemTxt).join(' · ')}</td></tr>`).join('')+(s.days<=7?'':`<tr><td>Día ${s.days}</td><td>${itemsOf(s,s.days).map(itemTxt).join(' · ')}</td></tr>`);
  $('pvc').style.setProperty('--sb',sbg(s));$('pv').style.setProperty('--sb',sbg(s));
@@ -1036,11 +1218,79 @@ function openPreview(id){
 document.addEventListener('click',e=>{
  const en=e.target.closest('[data-enter]');if(en){enterSeason(en.dataset.enter);return}
  const pr=e.target.closest('[data-prev]');if(pr){openPreview(pr.dataset.prev);return}
- const li=e.target.closest('[data-listen]');if(li){unlockAudio();stopMusic();const s=SEASONS.find(x=>x.id===li.dataset.listen);if(s.music==='xmas')jingle();else Music[s.music](false);return}
+ const li=e.target.closest('[data-listen]');if(li){unlockAudio();stopMusic();const s=SEASONS.find(x=>x.id===li.dataset.listen);if(!s.music)return;if(s.music==='xmas')jingle();else Music[s.music](false);return}
  if(e.target.id==='pvClose'||e.target.id==='pv'){$('pv').classList.remove('on');stopMusic()}
 });
 $('inGo').onclick=()=>enterSeason(byDate().id);
 $('homeBtn').onclick=openIntro;
+
+
+/* ===================== MEJORAS ===================== */
+const hFreq=()=>store.get('health-freq','day');
+function healthWeekly(){if(!healthOn()||hFreq()!=='week')return '';const p=pendingHealth();if(!p.length||(p.length<7&&NOW.getDay()!==0))return '';
+ return `<a class="health" href="${scURL(p.map(([s,d])=>lineOf(s,d)))}" data-hs="${p.map(([s,d])=>s.id+':'+d).join(',')}">❤︎ Enviar a Salud ${p.length} días de la semana</a>`}
+document.addEventListener('change',e=>{if(e.target.name==='hf'){store.set('health-freq',e.target.value);render()}});
+// --- nivel ---
+function lastMax(){let best=null;SEASONS.forEach(s=>{if(s.mode==='reps')return;Object.entries(ST[s.id].max||{}).forEach(([d,v])=>{const dt=dateOf(s,+d);if(!best||dt>best.dt)best={dt,v:+v}})});return best}
+function suggestLv(){const m=lastMax();if(!m)return 'base';return m.v>=45?'comb20':m.v>=30?'p20':'base'}
+const lvLocked=s=>{for(let d=1;d<=s.days;d++)if(doneItems(s,d).length)return true;return false};
+function renderLevelChip(){const c=$('lvchip');if(!S.repeat){c.hidden=true;return}c.hidden=false;const k=lvKey(S);
+ c.innerHTML=k?`Nivel: <b>${LV[k].l}</b>${isGold(S)?' · versión dorada':''}${lvLocked(S)?' 🔒':' · cambiar'}`:'Elige tu nivel para esta temporada ›'}
+$('lvchip').onclick=()=>{if(lvLocked(S)&&lvKey(S)){showInfo('Nivel fijado','El nivel no se puede cambiar cuando ya has marcado algún ejercicio de esta temporada.');return}openLevel(S)};
+function openLevel(s){const sug=suggestLv(),m=lastMax();
+ const opt=Object.entries(LV).map(([k,L])=>`<button type="button" class="lvopt ${lvKey(s)===k?'on':''}" data-lv="${k}"><b>${L.l}${k===sug?' <i>Sugerido</i>':''}</b><small>${k==='base'?'Las cantidades originales':k==='p20'?'Cada día un 20 % más':k==='p40'?'Cada día un 40 % más':k==='comb'?'Mismo volumen, repartido entre variantes':'Variantes y un 20 % más'}${k!=='base'?' · personajes dorados':''}</small></button>`).join('');
+ $('pvc').style.setProperty('--sb',sbg(s));$('pvc').innerHTML=`<h3>Elige tu nivel</h3><div class="dt">${esc(s.name)}</div><p style="margin:0 0 10px;opacity:.85">${m?`Tu último máximo: ${m.v} flexiones seguidas.`:'Aún no tienes prueba de máximo: empieza en Base o atrévete con más.'} El nivel queda fijo cuando marques el primer ejercicio.</p><div class="lvlist">${opt}</div><div class="act" style="grid-template-columns:1fr"><button type="button" class="s" id="pvClose">Más tarde</button></div>`;
+ $('pv').classList.add('on')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;const s=S;store.set(s.key+'-level',b.dataset.lv);$('pv').classList.remove('on');render();renderIntro()});
+function showInfo(t,p){$('pvc').style.setProperty('--sb','#2a2a2e');$('pvc').innerHTML=`<h3>${esc(t)}</h3><p style="opacity:.85">${esc(p)}</p><div class="act" style="grid-template-columns:1fr"><button type="button" class="p" id="pvClose">Vale</button></div>`;$('pv').classList.add('on')}
+// --- copia de seguridad ---
+function renderBk(){const at=store.get('backup-at',0),days=at?Math.floor((Date.now()-at)/864e5):null;
+ $('bkInfo').textContent=at?`Última copia: ${days===0?'hoy':days===1?'ayer':'hace '+days+' días'}${days>14?' · conviene hacer otra':''}`:'Aún no has hecho ninguna copia. Guárdala en Notas o envíatela.'}
+function exportCode(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}
+ return 'FLEX1:'+btoa(unescape(encodeURIComponent(JSON.stringify({v:1,at:Date.now(),ls:o}))))}
+$('bkExp').onclick=()=>{let code;try{code=exportCode()}catch(e){showInfo('No se pudo exportar','Inténtalo de nuevo.');return}store.set('backup-at',Date.now());renderBk();
+ $('pvc').style.setProperty('--sb','#2a2a2e');$('pvc').innerHTML=`<h3>Tu copia de seguridad</h3><p style="opacity:.85;margin:4px 0 10px">Guarda este texto en Notas o envíatelo por correo. Para recuperar tus datos, pulsa «Importar» y pégalo.</p><textarea class="bkta" id="bkTa" readonly>${code}</textarea><div class="act"><button type="button" class="s" id="bkCopy">Copiar</button><button type="button" class="p" id="bkShare">Compartir</button></div><div class="act" style="grid-template-columns:1fr;margin-top:8px"><button type="button" class="s" id="pvClose">Cerrar</button></div>`;
+ $('pv').classList.add('on');
+ $('bkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('bkCopy').textContent='✓ Copiado'}catch(e){$('bkTa').select();$('bkCopy').textContent='Selecciónalo y copia'}};
+ $('bkShare').onclick=async()=>{try{await navigator.share({title:'Copia Retos de Flexiones',text:code})}catch(e){}}};
+$('bkImp').onclick=()=>{$('pvc').style.setProperty('--sb','#2a2a2e');$('pvc').innerHTML=`<h3>Importar copia</h3><p style="opacity:.85;margin:4px 0 10px">Pega aquí el texto que empieza por «FLEX1:». Sustituirá todos los datos actuales de la app.</p><textarea class="bkta" id="bkIn" placeholder="FLEX1:…"></textarea><p id="bkMsg" style="margin:8px 0 0;color:#ffd166"></p><div class="act"><button type="button" class="s" id="pvClose">Cancelar</button><button type="button" class="p" id="bkDo">Restaurar</button></div>`;$('pv').classList.add('on');
+ let armed=false;$('bkDo').onclick=()=>{const t=$('bkIn').value.trim();let o;try{if(!t.startsWith('FLEX1:'))throw 0;o=JSON.parse(decodeURIComponent(escape(atob(t.slice(6)))));if(!o.ls)throw 0}catch(e){$('bkMsg').textContent='El texto no es una copia válida.';return}
+  if(!armed){armed=true;$('bkMsg').textContent=`Copia del ${new Date(o.at).toLocaleDateString('es-ES')}. Pulsa otra vez «Restaurar» para confirmar.`;$('bkDo').textContent='Confirmar';return}
+  try{localStorage.clear();Object.entries(o.ls).forEach(([k,v])=>localStorage.setItem(k,v))}catch(e){$('bkMsg').textContent='No se pudo restaurar.';return}location.reload()}};
+// --- álbum de cromos ---
+$('albumBtn').onclick=()=>{let tot=0,got=0;
+ const secs=SEASONS.filter(s=>s.heroes&&s.heroes.length).map(s=>{const m=heroMetric(s),g=isGold(s);
+  const cards=s.heroes.map((h,i)=>{tot++;const ok=m>=heroNeed(h)&&!pend(h);if(ok)got++;return ok?`<figure class="${g?'gold':''}"><img src="${cutSrc(s,h)}" alt="" loading="lazy" class="${g?'goldimg':''}"><figcaption>${esc(h.name)}</figcaption></figure>`:`<figure><span class="qp">?</span><figcaption>???</figcaption></figure>`}).join('');
+  const n=s.heroes.filter(h=>m>=heroNeed(h)&&!pend(h)).length;
+  return `<h4>${esc(s.name)} · ${n}/${s.heroes.length}${g?' · ⭐ dorado':''}</h4><div class="pvh">${cards}</div>`}).join('');
+ $('pvc').style.setProperty('--sb','linear-gradient(160deg,#3a2a1a,#14100c)');$('pvc').innerHTML=`<h3>Álbum de cromos</h3><div class="dt">${got} de ${tot} personajes</div>${secs}<div class="act" style="grid-template-columns:1fr;margin-top:16px"><button type="button" class="s" id="pvClose">Cerrar</button></div>`;$('pv').classList.add('on');$('pvc').scrollTo({top:0})};
+// --- récords ---
+$('recBtn').onclick=()=>{const pts=[];SEASONS.forEach(s=>{if(s.mode==='reps')return;Object.entries(ST[s.id].max||{}).forEach(([d,v])=>pts.push({dt:dateOf(s,+d),v:+v,s:s.name}))});pts.sort((a,b)=>a.dt-b.dt);
+ let body='<p style="opacity:.85">Aún no has hecho ninguna prueba de máximo. La primera llega el 31 de diciembre, en la Semana del Turrón.</p>';
+ if(pts.length){const W=320,H=170,P=28,mx=Math.max(...pts.map(p=>p.v))*1.15,t0=pts[0].dt,t1=pts[pts.length-1].dt,sp=Math.max(1,t1-t0);
+  const X=p=>pts.length===1?W/2:P+(p.dt-t0)/sp*(W-2*P),Y=p=>H-P-(p.v/mx)*(H-2*P);
+  const path=pts.map((p,i)=>(i?'L':'M')+X(p).toFixed(1)+' '+Y(p).toFixed(1)).join(' ');
+  const best=pts.reduce((a,b)=>b.v>a.v?b:a);
+  body=`<div class="recs"><div><b>${best.v}</b><small>mejor marca</small></div><div><b>${pts[pts.length-1].v}</b><small>última prueba</small></div><div><b>${pts.length}</b><small>pruebas</small></div></div>
+  <svg viewBox="0 0 ${W} ${H}" class="recsvg" role="img" aria-label="Evolución del máximo de flexiones seguidas"><line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#ffffff40"/><path d="${path}" fill="none" stroke="#ffd166" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p=>`<circle cx="${X(p).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="5" fill="#ffd166"/><text x="${X(p).toFixed(1)}" y="${(Y(p)-10).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${p.v}</text>`).join('')}<text x="${P}" y="${H-8}" fill="#ffffffaa" font-size="11">${pts[0].dt.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</text>${pts.length>1?`<text x="${W-P}" y="${H-8}" fill="#ffffffaa" font-size="11" text-anchor="end">${pts[pts.length-1].dt.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</text>`:''}</svg>
+  <table class="week">${pts.slice().reverse().map(p=>`<tr><td>${p.v}</td><td>${p.dt.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})} · ${esc(p.s)}</td></tr>`).join('')}</table>`}
+ $('pvc').style.setProperty('--sb','linear-gradient(160deg,#2a3a5a,#10141e)');$('pvc').innerHTML=`<h3>Tus récords</h3><div class="dt">Máximo de flexiones seguidas</div>${body}<div class="act" style="grid-template-columns:1fr;margin-top:16px"><button type="button" class="s" id="pvClose">Cerrar</button></div>`;$('pv').classList.add('on')};
+// --- tarjeta para compartir ---
+$('shareBtn').onclick=async()=>{const s=S,m=heroMetric(s),got=s.heroes.filter(h=>m>=heroNeed(h)&&!pend(h));
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const c=cv.getContext('2d');
+ const g=c.createLinearGradient(0,0,1080,1350);g.addColorStop(0,s.theme.acc);g.addColorStop(.55,s.theme.glow);g.addColorStop(1,s.theme.bg);c.fillStyle=g;c.fillRect(0,0,1080,1350);
+ c.fillStyle='#fff';c.textAlign='center';c.font='72px Anton, Impact, sans-serif';c.fillText(s.name.toUpperCase(),540,150);
+ c.font='700 34px Barlow, sans-serif';c.globalAlpha=.85;c.fillText(`${sDates(s)}${s.repeat&&lvKey(s)?' · nivel '+LV[lvKey(s)].l:''}`,540,205);c.globalAlpha=1;
+ const big=byReps(s)?fmt(seasonPush(s)):daysDone(s)+'/'+s.days,lab=byReps(s)?'flexiones':'días completados';
+ c.font='220px Anton, Impact, sans-serif';c.fillText(big,540,470);c.font='700 40px Barlow, sans-serif';c.fillText(lab,540,530);
+ const imgs=await Promise.all(got.slice(-8).map(h=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=cutSrc(s,h)})));
+ const ok=imgs.filter(Boolean),n=ok.length,cw=Math.min(240,1000/Math.max(1,Math.min(4,n)));
+ ok.forEach((im,i)=>{const row=Math.floor(i/4),col=i%4,inRow=Math.min(4,n-row*4),x0=540-inRow*cw/2+col*cw,y0=600+row*330,h=300,w=im.width/im.height*h;const sc=Math.min(1,cw*.95/w);
+  if(isGold(s)){c.shadowColor='#ffd34a';c.shadowBlur=30}c.drawImage(im,x0+(cw-w*sc)/2,y0+(h-h*sc),w*sc,h*sc);c.shadowBlur=0});
+ c.font='700 36px Barlow, sans-serif';c.fillText(`${got.length} de ${s.heroes.length} héroes · ${fmt(lifetime())} flexiones totales`,540,1290);
+ cv.toBlob(async b=>{const f=new File([b],'logro-flexiones.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:s.name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const url=URL.createObjectURL(b);$('pvc').style.setProperty('--sb','#2a2a2e');$('pvc').innerHTML=`<h3>Tu logro</h3><p style="opacity:.85">Mantén pulsada la imagen para guardarla o compartirla.</p><img src="${url}" alt="Tarjeta del logro" style="width:100%;border-radius:12px"><div class="act" style="grid-template-columns:1fr;margin-top:12px"><button type="button" class="s" id="pvClose">Cerrar</button></div>`;$('pv').classList.add('on')},'image/png')};
 
 applyTheme();ambientInit();render();renderIntro();
 
