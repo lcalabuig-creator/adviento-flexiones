@@ -267,6 +267,8 @@ body{overflow:hidden}
 .hero.peek img{filter:none;transform:none;opacity:.9}
 .hero.peek .hi::after{content:"🔒";position:absolute;right:6px;top:6px;inset:auto 6px auto auto;font-size:18px;text-shadow:none;display:block}
 .qt{display:grid;place-content:center;width:100%;height:100%;font:400 36px Bangers,Anton,sans-serif;color:#ffe14d;background:#222;text-shadow:2px 2px 0 #000}
+.health.sent{background:#ffffffcc;color:#2f7a3a}
+.health.back{text-align:center;margin:-12px 0 22px}
 </style>
 </head>
 <body>
@@ -341,6 +343,7 @@ body{overflow:hidden}
     <button class="go" id="inGo" type="button"></button>
     <div id="inCards"></div>
     <label class="hopt"><input type="checkbox" id="hOn"><span><b>Guardar entrenamientos en Apple Salud</b>Al completar un día aparece un botón que abre el atajo «Flexiones a Salud» y registra un entrenamiento de fuerza.</span></label>
+    <a class="health back" id="hBack" hidden href="#"></a>
   </div>
 </div>
 <div class="pv" id="pv" role="dialog" aria-modal="true"><div class="pvc" id="pvc"></div></div>
@@ -966,9 +969,22 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date(
 const healthOn=()=>store.get('health-on',false);
 function workoutOf(s,d){let sec=0;itemsOf(s,d).forEach(x=>{if(x.u==='seg')sec+=x.n;else if(x.u==='min')sec+=x.n*60;else if(x.u==='max')sec+=(+ST[s.id].max?.[d]||30)*2.5;else sec+=x.n*(/burpee/i.test(x.t)?5:2.6)});
  const min=Math.max(3,Math.ceil(sec*1.7/60));return {min,kcal:Math.round(min*8)}}
-function healthBtn(s,d){const w=workoutOf(s,d);const txt=`${w.min};${w.kcal};${s.name} · día ${d}`;
- return `<a class="health" href="shortcuts://run-shortcut?name=${encodeURIComponent('Flexiones a Salud')}&input=text&text=${encodeURIComponent(txt)}">❤︎ Guardar en Salud · ${w.min} min</a>`}
-$('hOn').checked=healthOn();$('hOn').addEventListener('change',e=>{store.set('health-on',e.target.checked);render()});
+const SC='Flexiones a Salud';
+const sentSet=()=>new Set(store.get('health-sent',[]));
+const p2=n=>String(n).padStart(2,'0');
+function dateOf(s,d){return new Date(s.start[0],s.start[1],s.start[2]+d-1)}
+function lineOf(s,d){const w=workoutOf(s,d),dt=dateOf(s,d);return `${dt.getFullYear()}-${p2(dt.getMonth()+1)}-${p2(dt.getDate())} 19:00;${w.min};${w.kcal}`}
+const scURL=lines=>`shortcuts://run-shortcut?name=${encodeURIComponent(SC)}&input=text&text=${encodeURIComponent(lines.join('\n'))}`;
+function healthBtn(s,d){const sent=sentSet().has(s.id+':'+d),w=workoutOf(s,d);
+ return `<a class="health ${sent?'sent':''}" href="${scURL([lineOf(s,d)])}" data-hs="${s.id}:${d}">${sent?'✓ Guardado en Salud · volver a enviar':'❤︎ Guardar en Salud · '+w.min+' min'}</a>`}
+function pendingHealth(){const sent=sentSet(),out=[];
+ SEASONS.forEach(s=>{for(let d=1;d<=s.days;d++){if(dateOf(s,d)>NOW)break;if(dayDone(s,d)&&!sent.has(s.id+':'+d))out.push([s,d])}});return out}
+function renderHealthBack(){const el=$('hBack');if(!el)return;const p=pendingHealth();
+ el.hidden=!healthOn()||!p.length;el.textContent=`Enviar a Salud ${p.length} ${p.length===1?'día ya hecho':'días ya hechos'}`;
+ el.href=p.length?scURL(p.map(([s,d])=>lineOf(s,d))):'#';el.dataset.hs=p.map(([s,d])=>s.id+':'+d).join(',')}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-hs]');if(!a||!a.dataset.hs)return;
+ const set=sentSet();a.dataset.hs.split(',').forEach(k=>set.add(k));store.set('health-sent',[...set]);setTimeout(()=>{render();renderHealthBack()},800)});
+$('hOn').checked=healthOn();$('hOn').addEventListener('change',e=>{store.set('health-on',e.target.checked);render();renderHealthBack()});
 
 /* ===================== PANTALLA DE ENTRADA ===================== */
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -981,6 +997,7 @@ function sStatus(s){const d=dayIdx(s),n=daysDone(s);
 const sDates=s=>{const a=new Date(s.start[0],s.start[1],s.start[2]),b=new Date(a);b.setDate(b.getDate()+s.days-1);if(s.days===1)return `${a.getDate()} de ${MES[a.getMonth()]} ${a.getFullYear()}`;return a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} de ${MES[b.getMonth()]} ${b.getFullYear()}`:`${a.getDate()} de ${MES[a.getMonth()]} – ${b.getDate()} de ${MES[b.getMonth()]} ${b.getFullYear()}`};
 const sbg=s=>`linear-gradient(150deg,${s.theme.acc} 0%,${s.theme.glow} 55%,${s.theme.bg} 100%)`;
 function renderIntro(){
+ renderHealthBack();
  $('inLife').textContent=fmt(lifetime());
  const cur=byDate();$('inGo').textContent=`Entrar · ${cur.name} →`;
  $('inCards').innerHTML=SEASONS.map(s=>{const [k,txt]=sStatus(s),m=heroMetric(s),pct=Math.round(progress(s)*100);
