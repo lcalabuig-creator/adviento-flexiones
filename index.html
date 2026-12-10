@@ -249,6 +249,16 @@ body{overflow:hidden}
 .pvc .act button{appearance:none;border:0;border-radius:12px;min-height:50px;font:800 16px Barlow,sans-serif;cursor:pointer}
 .pvc .act .p{background:#fff;color:#1a1a1a}.pvc .act .s{background:#ffffff26;color:#fff}
 .home{appearance:none;flex:none;border:0;border-radius:14px;min-width:44px;min-height:44px;background:rgba(255,255,255,.07);color:var(--ink);font:800 18px Barlow;cursor:pointer}
+
+.chip.br{background:rgba(255,255,255,.035);border:1px dashed rgba(255,255,255,.22)}
+.chip.br.on{background:var(--red);border-color:transparent}
+.scard.br{opacity:.95}
+.scard.br h3{font-size:22px}
+.scard .lnk{display:block;font:800 11px Barlow,sans-serif;letter-spacing:2px;opacity:.8;margin-bottom:2px}
+.health{display:block;margin-top:10px;padding:12px;border-radius:12px;background:#fff;color:#e8344a;font:800 16px Barlow,sans-serif;text-decoration:none}
+.hopt{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:#ffffff10;border-radius:14px;padding:12px 14px;margin:6px 0 22px;font-size:14px;color:#cbbba6}
+.hopt input{width:22px;height:22px;margin:2px 0 0;accent-color:#ffb347}
+.hopt b{color:#fff;display:block;font-size:15px}
 </style>
 </head>
 <body>
@@ -278,7 +288,7 @@ body{overflow:hidden}
   </div>
   <div class="stats">
     <div class="stat"><b id="sDays">0/24</b><small>días hechos</small></div>
-    <div class="stat"><b id="sStreak">0</b><small>racha</small></div>
+    <div class="stat"><b id="sStreak">0</b><small>días seguidos</small></div>
     <div class="stat"><b id="sLife">0</b><small>flexiones totales</small></div>
   </div>
   <section class="today" id="today"></section>
@@ -322,6 +332,7 @@ body{overflow:hidden}
     <div class="life"><b id="inLife">0</b><span>flexiones totales</span></div>
     <button class="go" id="inGo" type="button"></button>
     <div id="inCards"></div>
+    <label class="hopt"><input type="checkbox" id="hOn"><span><b>Guardar entrenamientos en Apple Salud</b>Al completar un día aparece un botón que abre el atajo «Flexiones a Salud» y registra un entrenamiento de fuerza.</span></label>
   </div>
 </div>
 <div class="pv" id="pv" role="dialog" aria-modal="true"><div class="pvc" id="pvc"></div></div>
@@ -543,10 +554,15 @@ const Music = (() => {
 /* ===================== TEMPORADAS ===================== */
 const r5 = x => Math.round(x / 5) * 5, r2 = x => Math.round(x / 2) * 2;
 const SEASONS = [
- { id: 'adviento', name: 'Adviento de Flexiones', h1: ['ADVIENTO DE', 'FLEXIONES'], start: [2026, 11, 1], days: 24, mode: 'reps',
+ { id: 'adviento', chip: 'Adviento', name: 'Adviento de Flexiones', h1: ['ADVIENTO DE', 'FLEXIONES'], start: [2026, 11, 1], days: 24, mode: 'reps',
    key: 'adviento-flexiones-2026', sub: '1 – 24 de diciembre · 1.000 flexiones', month: 'de diciembre', ambient: 'snow', music: 'xmas',
    theme: { bg: '#0c2a21', bg2: '#113a2d', glow: '#1a5442', acc: '#e3312b', acc2: '#ff5a4a', door: '#16473a', mut: '#a9c3b7', gold: '#ffd166' } },
- { id: 'invernal', name: 'Reto Invernal', h1: ['RETO', 'INVERNAL'], start: [2027, 0, 1], days: 30, mode: 'multi',
+ { id: 'turron', bridge: true, chip: 'Turrón', name: 'Semana del Turrón', h1: ['SEMANA DEL', 'TURRÓN'], start: [2026, 11, 25], days: 7, mode: 'multi', heroes: [],
+   key: 'semana-turron-2026', sub: '25 – 31 de diciembre · mantenimiento', month: 'de diciembre', ambient: 'snow', music: null,
+   theme: { bg: '#24160a', bg2: '#38220e', glow: '#6a4218', acc: '#c8892e', acc2: '#f2b45a', door: '#46290f', mut: '#d8c0a0', gold: '#ffd166' },
+   plan(d) { if (d === 7) return [{ t: 'Fin de año: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }];
+     return [{ t: 'Flexiones', n: 20, u: 'reps', push: 1 }, { t: 'Sentadillas', n: 20, u: 'reps' }]; } },
+ { id: 'invernal', chip: 'Invernal', name: 'Reto Invernal', h1: ['RETO', 'INVERNAL'], start: [2027, 0, 1], days: 30, mode: 'multi',
    key: 'reto-invernal-2027', sub: '1 – 30 de enero · piernas + flexiones', month: 'de enero', ambient: 'snow', music: 'viking',
    theme: { bg: '#0a1f30', bg2: '#10304a', glow: '#1d4c70', acc: '#2f86c8', acc2: '#6cc4ff', door: '#143a58', mut: '#a6c2d6', gold: '#ffe08a' },
    plan(d) {
@@ -556,7 +572,11 @@ const SEASONS = [
      if (d % 2) it.push({ t: 'Zancadas (total)', n: r2(20 + (d - 1) * 40 / 29), u: 'reps' });
      return it;
    } },
- { id: 'sanvalentin', name: 'San Valentín Workout', h1: ['SAN VALENTÍN', 'WORKOUT'], start: [2027, 1, 1], days: 14, mode: 'multi',
+ { id: 'puente', bridge: true, chip: 'Puente', name: 'Día Puente', h1: ['DÍA', 'PUENTE'], start: [2027, 0, 31], days: 1, mode: 'multi', heroes: [],
+   key: 'dia-puente-2027', sub: '31 de enero · enlaza Invernal y San Valentín', month: 'de enero', ambient: 'snow', music: null,
+   theme: { bg: '#1a1630', bg2: '#262046', glow: '#4a3a7a', acc: '#8a6ae0', acc2: '#c4a8ff', door: '#2e2756', mut: '#c6bce6', gold: '#ffe08a' },
+   plan() { return [{ t: 'Flexiones', n: 30, u: 'reps', push: 1 }, { t: 'Sentadillas', n: 40, u: 'reps' }, { t: 'Plancha', n: 30, u: 'seg' }]; } },
+ { id: 'sanvalentin', chip: 'San Valentín', name: 'San Valentín Workout', h1: ['SAN VALENTÍN', 'WORKOUT'], start: [2027, 1, 1], days: 14, mode: 'multi',
    key: 'san-valentin-2027', sub: '1 – 14 de febrero · abdomen + flexiones', month: 'de febrero', ambient: 'hearts', music: 'valentine',
    theme: { bg: '#2a0b1a', bg2: '#3d1128', glow: '#6a1d43', acc: '#e8346a', acc2: '#ff7aa2', door: '#4a1631', mut: '#e0aec4', gold: '#ffd1dc' },
    plan(d) {
@@ -565,7 +585,12 @@ const SEASONS = [
      if (d % 3 === 0) it.push({ t: 'Abdominales 2×14', n: 28, u: 'reps' });
      return it;
    } },
- { id: 'fallas', name: 'A Fallas on Fire', h1: ['A FALLAS', 'ON FIRE'], start: [2027, 2, 1], days: 19, mode: 'multi',
+ { id: 'polvora', bridge: true, chip: 'Pólvora', name: 'Calentando la Pólvora', h1: ['CALENTANDO', 'LA PÓLVORA'], start: [2027, 1, 15], days: 14, mode: 'multi', heroes: [],
+   key: 'calentando-polvora-2027', sub: '15 – 28 de febrero · enlace hacia Fallas', month: 'de febrero', ambient: 'embers', music: null,
+   theme: { bg: '#2a0d1c', bg2: '#3e1326', glow: '#7a2a30', acc: '#e8543a', acc2: '#ff9a6a', door: '#4a1828', mut: '#e6b4b0', gold: '#ffd166' },
+   plan(d) { const it = [{ t: 'Flexiones', n: 25, u: 'reps', push: 1 }, { t: 'Plancha', n: 60, u: 'seg' }];
+     if (d % 2) it.push({ t: 'Burpees', n: 6 + Math.floor(d / 2), u: 'reps' }); return it; } },
+ { id: 'fallas', chip: 'Fallas', name: 'A Fallas on Fire', h1: ['A FALLAS', 'ON FIRE'], start: [2027, 2, 1], days: 19, mode: 'multi',
    key: 'fallas-on-fire-2027', sub: '1 – 19 de marzo · mascletà diaria', month: 'de marzo', ambient: 'embers', music: 'pasodoble',
    theme: { bg: '#24100a', bg2: '#3a180c', glow: '#6e2a10', acc: '#ff6a1a', acc2: '#ffa24a', door: '#4a2010', mut: '#e6b89a', gold: '#ffd166' },
    plan(d) {
@@ -575,9 +600,15 @@ const SEASONS = [
              { t: 'Burpees', n: Math.round(8 + (d - 1) * 22 / 17), u: 'reps' },
              { t: 'Sentadillas con salto', n: Math.round(15 + (d - 1) * 25 / 17), u: 'reps' }];
    } },
+ { id: 'primavera', bridge: true, chip: 'Primavera', name: 'Primavera en Forma', h1: ['PRIMAVERA', 'EN FORMA'], start: [2027, 2, 20], days: 30, mode: 'multi', heroes: [],
+   key: 'primavera-2027', sub: '20 de marzo – 18 de abril · mantenimiento', month: 'de marzo', ambient: 'petals', music: null,
+   theme: { bg: '#0e2416', bg2: '#163622', glow: '#2e6a3a', acc: '#3fae5a', acc2: '#8fe0a0', door: '#1a4228', mut: '#b2d8bc', gold: '#ffe08a' },
+   plan(d) { if (d % 7 === 0) return [{ t: 'Prueba semanal: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }];
+     return [{ t: 'Flexiones', n: 30, u: 'reps', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }, { t: 'Plancha', n: 60, u: 'seg' }]; } },
 ];
+const SID = id => SEASONS.find(x => x.id === id);
 const H = (img, day, name, quote, anim, bg, fx, extra = {}) => ({ img, day, name, quote, anim, bg, fx, ...extra });
-SEASONS[1].heroes = [
+SID('invernal').heroes = [
  H('bjorn', 3, 'BJORN IRONSIDE', '¡Día 3 y ya hueles a batalla! Piernas firmes, escudo arriba.', 'impact', '#3a7bd5', '¡KRAK!'),
  H('lagertha', 6, 'LAGERTHA', 'Seis días. Una escudera nunca se salta la sentadilla.', 'kiai', '#2fbf71', '¡ZAS!'),
  H('heimdall', 9, 'HEIMDALL', 'Te veo desde el puente: nueve días sin fallar.', 'impact', '#e2a23c', '¡TUUU!'),
@@ -589,7 +620,7 @@ SEASONS[1].heroes = [
  H('odin', 27, 'ODÍN', 'Lo veo todo, incluso con un ojo: veintisiete días.', 'kiai', '#7b4bd6', '¡HUGIN!'),
  H('thor', 30, 'THOR', 'Treinta días. Tus piernas truenan. ¡Por Asgard!', 'final', '#0a1f30', '¡POR ASGARD!'),
 ];
-SEASONS[2].heroes = [
+SID('sanvalentin').heroes = [
  H('psique', 2, 'PSIQUE', 'Primera prueba superada. El amor propio también se entrena.', 'kiai', '#c6a0f0', '¡AMOR!'),
  H('orfeo', 4, 'ORFEO', 'Cuatro días. No mires atrás: sigue bajando y subiendo.', 'impact', '#5a8ac6', '¡LA-LA!'),
  H('perseo', 6, 'PERSEO', 'Seis días. Ni Medusa podría pararte.', 'kiai', '#3a7bd5', '¡ZAS!'),
@@ -598,7 +629,7 @@ SEASONS[2].heroes = [
  H('afrodita', 12, 'AFRODITA', 'Doce días. Ese abdomen es una obra de arte.', 'impact', '#f36b9a', '¡MUAC!'),
  H('eros', 14, 'EROS', 'Día 14: flechazo. ¡Feliz San Valentín, campeón!', 'final', '#2a0b1a', '¡FLECHAZO!'),
 ];
-SEASONS[3].heroes = [
+SID('fallas').heroes = [
  H('tioporra', 2, 'EL TÍO DE LA PORRA', '¡Ya es Fallas! Que suene el bombo y empiece la mascletà.', 'impact', '#e3312b', '¡POM-POM!'),
  H('pirotecnico', 5, 'EL PIROTÉCNICO', 'Cinco días. Tú pones el ritmo, yo pongo la pólvora.', 'kiai', '#2f5fa8', '¡PAM!'),
  H('hefesto', 7, 'HEFESTO', 'Siete días en la forja. Ese cuerpo ya es de hierro.', 'impact', '#ff8a00', '¡CLANG!'),
@@ -610,7 +641,7 @@ SEASONS[3].heroes = [
 ];
 
 /* ===================== ESTADO Y FECHAS ===================== */
-SEASONS[0].heroes = [
+SID('adviento').heroes = [
  {at:50,img:'hemsworth',name:'BILL «THE KID» TIMMONS',quote:'El novato del equipo ya ha entrado en calor. ¡Sigue así!',anim:'impact',bg:'#2fbf71',fx:'¡BANG!'},
  {at:100,img:'couture',name:'TOLL ROAD',quote:'Cien flexiones. Ahora sí que tienes orejas de luchador.',anim:'impact',bg:'#e3312b',fx:'¡CRUNCH!'},
  {at:150,img:'adkins',name:'HECTOR',quote:'150. No me mires así: todavía no has visto nada.',anim:'kiai',bg:'#3a7bd5',fx:'¡WHAM!'},
@@ -662,6 +693,8 @@ function progress(s){ // fracción de la temporada
 }
 const heroMetric=s=>s.mode==='reps'?advReps():daysDone(s);
 const heroNeed=h=>h.at??h.day;
+function streakAll(){let d=new Date(NOW),n=0,first=true;for(let k=0;k<400;k++){const sd=at(d);const ok=sd&&dayDone(sd[0],sd[1]);if(ok)n++;else if(!first)break;first=false;d.setDate(d.getDate()-1)}return n}
+function at(date){for(const s of SEASONS){const st=new Date(s.start[0],s.start[1],s.start[2]);const k=Math.round((date-st)/864e5)+1;if(k>=1&&k<=s.days)return [s,k]}return null}
 function streak(s){const T=dayIdx(s);let d=Math.min(T,s.days),n=0;if(d>=1&&!dayDone(s,d))d--;while(d>=1&&dayDone(s,d)){n++;d--}return n}
 
 // temporada visible: la que toca por fecha (o la elegida a mano en esta sesión)
@@ -684,7 +717,7 @@ function applyTheme(){
 function renderChips(){
  $('chips').innerHTML=SEASONS.map(s=>{const st=dayIdx(s),dn=daysDone(s)===s.days;
   const tag=dn?'✓':st===0?'Pronto':st>s.days?'Fin':'Ahora';
-  return `<button type="button" class="chip ${s===S?'on':''}" data-s="${s.id}"><b>${esc(s.name.replace(' de Flexiones','').replace(' Workout',''))}</b><small>${tag}</small></button>`}).join('');
+  return `<button type="button" class="chip ${s===S?'on':''} ${s.bridge?'br':''}" data-s="${s.id}"><b>${esc(s.chip||s.name)}</b><small>${tag}</small></button>`}).join('');
 }
 function message(pct,ok,it){
  if(TODAY===0)return S.mode==='reps'?'Calienta motores: el 1 de diciembre empieza el reto.':`Empieza el día 1 ${S.month}. Mientras, mantén 20 flexiones al día.`;
@@ -693,7 +726,7 @@ function message(pct,ok,it){
   return pct>=1?'Temporada completada. Tus héroes te esperan en la pestaña de al lado.':'La temporada ha terminado; aún puedes marcar los días que te faltan.';
  }
  if(ok){
-  if(pct>=1)return S.id==='adviento'?'¡1.000 FLEXIONES! Reto completado. Feliz Navidad, campeón.':'¡Temporada completada! Eres una leyenda.';
+  if(pct>=1)return S.id==='adviento'?'¡1.000 FLEXIONES! Reto completado. Feliz Navidad, campeón.':S.bridge?'¡Tramo completado! La racha sigue viva.':'¡Temporada completada! Eres una leyenda.';
   if(pct>=.75)return 'Ya ves la meta. Mañana, otro día más.';
   if(pct>=.5)return 'Pasado el ecuador. Esto ya no lo para nadie.';
   if(pct>=.25)return 'Hecho. Cada día suma.';
@@ -706,7 +739,7 @@ function message(pct,ok,it){
   return 'Tú puedes. Hazlas bien, pecho al suelo.';}
  if(it.some(x=>x.u==='max'))return '¡Día de prueba! Calienta bien y da todo lo que tengas.';
  if(it.some(x=>x.u==='min'))return 'Día de descarga: flexiones de mantenimiento y estirar.';
- return {invernal:'Piernas de vikingo: baja profundo, sube con fuerza.',sanvalentin:'Abdomen firme, espalda recta. Respira en la plancha.',fallas:'¡Mascletà! Explosivo y sin pausa: que retumbe el suelo.'}[S.id]||'¡Vamos!';
+ return {turron:'Mantenimiento navideño: 20 y 20, y a por el turrón.',puente:'Un día de enlace. Mantén la racha viva.',polvora:'Calentando la pólvora para Fallas. Constancia antes que intensidad.',primavera:'Primavera en forma: que no se pierda lo ganado.',invernal:'Piernas de vikingo: baja profundo, sube con fuerza.',sanvalentin:'Abdomen firme, espalda recta. Respira en la plancha.',fallas:'¡Mascletà! Explosivo y sin pausa: que retumbe el suelo.'}[S.id]||'¡Vamos!';
 }
 const unitTxt=x=>x.u==='seg'?`${x.n} s`:x.u==='min'?`${x.n} min`:x.u==='max'?'Máx.':`${x.n}`;
 function itemList(d){
@@ -724,8 +757,9 @@ function renderToday(){
  if(S.mode==='reps'){
   el.innerHTML=`<div class="lbl">HOY · ${TODAY} DE DICIEMBRE</div><div class="reps">${it[0].n}<small>flexiones</small></div><p class="msg">${message(pct,ok,it)}</p>
   <button class="btn ${ok?'done':''}" id="go">${ok?'✓ Hecho hoy':'¡Hechas! Marcar día '+TODAY}</button>`;
+  if(ok&&healthOn())el.insertAdjacentHTML('beforeend',healthBtn(S,TODAY));
   $('go').onclick=()=>{ok?ask(TODAY):toggleAdv(TODAY,true)};return}
- el.innerHTML=`<div class="lbl">HOY · DÍA ${TODAY} · ${TODAY} ${S.month.replace('de ','DE ').toUpperCase()}</div><p class="msg">${message(pct,ok,it)}</p>${itemList(TODAY)}${ok?'<div class="okday">✓ Día completado</div>':''}`;
+ el.innerHTML=`<div class="lbl">HOY · DÍA ${TODAY} · ${(()=>{const dt=new Date(S.start[0],S.start[1],S.start[2]+TODAY-1);return dt.getDate()+' DE '+MES[dt.getMonth()].toUpperCase()})()}</div><p class="msg">${message(pct,ok,it)}</p>${itemList(TODAY)}${ok?'<div class="okday">✓ Día completado</div>':''}${ok&&healthOn()?healthBtn(S,TODAY):''}`;
 }
 function doorTxt(d){const it=itemsOf(S,d);if(S.mode==='reps')return it[0].n+' reps';const m=it.find(x=>x.u==='max');if(m)return 'PRUEBA';if(it.some(x=>x.u==='min'))return 'descarga';return it.length+' ejerc.'}
 function renderGrid(){
@@ -737,9 +771,9 @@ function render(){
  TODAY=dayIdx(S);
  const pct=progress(S);
  if(S.mode==='reps'){const s=advReps();$('done').textContent=fmt(s);$('of').textContent='de 1.000 flexiones';$('left').textContent=s>=TOTAL?'¡Reto completado!':'Faltan '+fmt(TOTAL-s)}
- else{const n=daysDone(S);$('done').textContent=n;$('of').textContent=`de ${S.days} días`;$('left').textContent=n>=S.days?'¡Temporada completada!':`Faltan ${S.days-n} días`}
+ else{const n=daysDone(S);$('done').textContent=n;$('of').textContent=S.days===1?'de 1 día':`de ${S.days} días`;$('left').textContent=n>=S.days?(S.bridge?'¡Tramo completado!':'¡Temporada completada!'):(S.days-n===1?'Falta 1 día':`Faltan ${S.days-n} días`)}
  $('arc').style.strokeDashoffset=C*(1-Math.min(1,pct));
- $('sDays').textContent=daysDone(S)+'/'+S.days;$('sStreak').textContent=streak(S);$('sLife').textContent=fmt(lifetime());
+ $('sDays').textContent=daysDone(S)+'/'+S.days;$('sStreak').textContent=streakAll();$('sLife').textContent=fmt(lifetime());
  renderChips();renderToday();renderGrid();renderHeroes();renderTeaser();
 }
 
@@ -793,7 +827,7 @@ const sn=$('snow'),sc=sn.getContext('2d');let flakes=[],ambOn=false;
 function ambientInit(){size(sn);const m=S.ambient;flakes=Array.from({length:m==='snow'?60:34},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.6,v:(Math.random()*.6+.25)*(m==='embers'?-1:1),w:Math.random()*6.28}));if(!ambOn&&!reduce){ambOn=true;ambient()}}
 function heart(x,y,r){sc.beginPath();sc.moveTo(x,y+r*.9);sc.bezierCurveTo(x-r*2,y-r*.6,x-r*.8,y-r*2,x,y-r*.7);sc.bezierCurveTo(x+r*.8,y-r*2,x+r*2,y-r*.6,x,y+r*.9);sc.fill()}
 function ambient(){const k=devicePixelRatio,m=S.ambient;sc.clearRect(0,0,sn.width,sn.height);
- sc.fillStyle=m==='snow'?'rgba(255,255,255,.75)':m==='hearts'?'rgba(255,140,175,.55)':'rgba(255,150,60,.8)';
+ sc.fillStyle=m==='snow'?'rgba(255,255,255,.75)':m==='hearts'?'rgba(255,140,175,.55)':m==='petals'?'rgba(255,214,230,.7)':'rgba(255,150,60,.8)';
  for(const f of flakes){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.3;if(f.y>innerHeight+6){f.y=-6;f.x=Math.random()*innerWidth}if(f.y<-6){f.y=innerHeight+6;f.x=Math.random()*innerWidth}
   if(m==='hearts')heart(f.x*k,f.y*k,(f.r+1.6)*k);else{sc.beginPath();sc.arc(f.x*k,f.y*k,f.r*k*(m==='embers'?.8:1),0,6.283);sc.fill()}}
  requestAnimationFrame(ambient)}
@@ -883,6 +917,7 @@ function checkHeroes(celebrateNow){
 }
 function renderHeroes(){
  const s=S,m=heroMetric(s);
+ if(!s.heroes.length){$('heroes').innerHTML='';$('heroLegend').textContent='En los tramos de enlace no hay personajes. Vuelve a la portada (⌂) para ver los de cada temporada.';return}
  $('heroes').innerHTML=s.heroes.map((h,i)=>{const ok=m>=heroNeed(h);
   return `<button class="hero ${ok?'':'locked'} ${s.mode==='reps'?'':'cb'}" data-h="${i}" ${ok?'':'aria-disabled="true"'} style="--hb:${h.bg}"><span class="hi"><img src="${thumb(s,h)}" alt="${esc(h.name)}" loading="lazy" decoding="async"></span><span class="hn">${ok?esc(h.name):'???'}</span><span class="ha">${s.mode==='reps'?fmt(h.at)+' flexiones':'Día '+h.day}</span></button>`}).join('');
  $('heroLegend').textContent=s.mode==='reps'?'13 héroes por reclutar, uno cada dos días si no fallas. El último, a las 1.000. Toca uno desbloqueado para volver a ver su animación.'
@@ -897,6 +932,7 @@ $('teaser').addEventListener('click',()=>goPage(1));
 pager.addEventListener('scroll',()=>{const f=pager.scrollLeft/Math.max(1,pager.clientWidth);bar.style.transform=`translateX(${f*100}%)`;const p=Math.round(f);tabs.forEach((t,i)=>t.classList.toggle('on',i===p))},{passive:true});
 addEventListener('resize',()=>{const p=tabs.findIndex(t=>t.classList.contains('on'));pager.scrollLeft=p*pager.clientWidth});
 function renderTeaser(){
+ if(!S.heroes.length){$('tabCount').textContent='—';$('teaser').innerHTML=`<span class="tf" style="display:grid;place-content:center;font:400 30px Anton;background:var(--red);color:#fff">↔</span><span><b>TRAMO DE ENLACE</b><small>Sin héroes: aquí sumas días activos y mantienes la racha</small></span><span class="ar">›</span>`;const nx=SEASONS[SEASONS.indexOf(S)+1];$('heroSub').textContent=S.name+' · tramo de enlace';$('next').innerHTML=nx?`Los próximos héroes llegan con <b>${esc(nx.name)}</b>.`:'Tus héroes siguen en cada temporada: elígela arriba.';return}
  const s=S,m=heroMetric(s),hs=s.heroes,got=hs.filter(h=>m>=heroNeed(h)).length,nx=hs.find(h=>m<heroNeed(h)),lastGot=[...hs].reverse().find(h=>m>=heroNeed(h));
  $('tabCount').textContent=got+'/'+hs.length;
  const show=nx||lastGot,unit=s.mode==='reps'?'flexiones':'días';
@@ -913,20 +949,30 @@ if(!standalone)$('sync').textContent='Consejo: en Safari pulsa Compartir → «A
 const startDay=new Date().getDate();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().getDate()!==startDay)location.reload()});
 
+
+/* ===================== APPLE SALUD (vía Atajos) ===================== */
+const healthOn=()=>store.get('health-on',false);
+function workoutOf(s,d){let sec=0;itemsOf(s,d).forEach(x=>{if(x.u==='seg')sec+=x.n;else if(x.u==='min')sec+=x.n*60;else if(x.u==='max')sec+=(+ST[s.id].max?.[d]||30)*2.5;else sec+=x.n*(/burpee/i.test(x.t)?5:2.6)});
+ const min=Math.max(3,Math.ceil(sec*1.7/60));return {min,kcal:Math.round(min*8)}}
+function healthBtn(s,d){const w=workoutOf(s,d);const txt=`${w.min};${w.kcal};${s.name} · día ${d}`;
+ return `<a class="health" href="shortcuts://run-shortcut?name=${encodeURIComponent('Flexiones a Salud')}&input=text&text=${encodeURIComponent(txt)}">❤︎ Guardar en Salud · ${w.min} min</a>`}
+$('hOn').checked=healthOn();$('hOn').addEventListener('change',e=>{store.set('health-on',e.target.checked);render()});
+
 /* ===================== PANTALLA DE ENTRADA ===================== */
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const FOCUS={adviento:'1.000 flexiones en 24 días · 13 mercenarios',invernal:'Piernas + 30 flexiones diarias · 10 vikingos',sanvalentin:'Abdomen + flexiones · 7 dioses del amor',fallas:'Mascletà diaria · 8 personajes falleros'};
+const FOCUS={turron:'20 flexiones y 20 sentadillas al día · prueba de máximo en Nochevieja',puente:'Un día de enlace: flexiones, sentadillas y plancha',polvora:'25 flexiones + plancha, burpees en días alternos',primavera:'Mantenimiento: flexiones, sentadillas, plancha y prueba semanal',adviento:'1.000 flexiones en 24 días · 13 mercenarios',invernal:'Piernas + 30 flexiones diarias · 10 vikingos',sanvalentin:'Abdomen + flexiones · 7 dioses del amor',fallas:'Mascletà diaria · 8 personajes falleros'};
 function sStatus(s){const d=dayIdx(s),n=daysDone(s);
  if(n===s.days)return ['done','Completada ✓'];
  if(d===0){const st=new Date(s.start[0],s.start[1],s.start[2]),k=Math.round((st-NOW)/864e5);return ['soon',k===1?'Empieza mañana':`En ${k} días`]}
  if(d<=s.days)return ['now','En curso · día '+d];
  return ['end','Terminada']}
-const sDates=s=>{const a=new Date(s.start[0],s.start[1],s.start[2]),b=new Date(a);b.setDate(b.getDate()+s.days-1);return `${a.getDate()} – ${b.getDate()} de ${MES[b.getMonth()]} ${b.getFullYear()}`};
+const sDates=s=>{const a=new Date(s.start[0],s.start[1],s.start[2]),b=new Date(a);b.setDate(b.getDate()+s.days-1);if(s.days===1)return `${a.getDate()} de ${MES[a.getMonth()]} ${a.getFullYear()}`;return a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} de ${MES[b.getMonth()]} ${b.getFullYear()}`:`${a.getDate()} de ${MES[a.getMonth()]} – ${b.getDate()} de ${MES[b.getMonth()]} ${b.getFullYear()}`};
 const sbg=s=>`linear-gradient(150deg,${s.theme.acc} 0%,${s.theme.glow} 55%,${s.theme.bg} 100%)`;
 function renderIntro(){
  $('inLife').textContent=fmt(lifetime());
  const cur=byDate();$('inGo').textContent=`Entrar · ${cur.name} →`;
  $('inCards').innerHTML=SEASONS.map(s=>{const [k,txt]=sStatus(s),m=heroMetric(s),pct=Math.round(progress(s)*100);
+  if(s.bridge)return `<article class="scard br" style="--sb:${sbg(s)}"><div class="top"><div><h3><span class="lnk">↔ ENLACE</span>${esc(s.name)}</h3><div class="dt">${sDates(s)}</div><div class="foc">${FOCUS[s.id]}</div></div><span class="badge ${k}">${txt}</span></div>${k!=='soon'?`<div class="pb" style="margin-top:10px"><i style="width:${pct}%"></i></div>`:''}<div class="act"><button type="button" class="p" data-enter="${s.id}">${k==='soon'?'Ver por dentro':'Entrar'}</button><button type="button" class="s" data-prev="${s.id}">Avance</button></div></article>`;
   const strip=s.heroes.map(h=>`<img src="${s.mode==='reps'?'heroes/cut/'+h.img+'.webp':'heroes/s/'+h.img+'.webp'}" alt="" loading="lazy" class="${m>=heroNeed(h)?'':'lk'}">`).join('');
   return `<article class="scard" style="--sb:${sbg(s)}"><div class="top"><div><h3>${esc(s.name)}</h3><div class="dt">${sDates(s)}</div><div class="foc">${FOCUS[s.id]}</div></div><span class="badge ${k}">${txt}</span></div>
   <div class="strip">${strip}</div>${k!=='soon'?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}
@@ -939,13 +985,13 @@ const itemTxt=x=>x.u==='max'?esc(x.t):`${unitTxt(x)} ${esc(x.t.toLowerCase())}`;
 function openPreview(id){
  const s=SEASONS.find(x=>x.id===id);if(!s)return;const [,txt]=sStatus(s);
  const heroes=s.heroes.map(h=>`<figure><img src="${s.mode==='reps'?'heroes/cut/'+h.img+'.webp':'heroes/s/'+h.img+'.webp'}" alt=""><figcaption>${esc(h.name)}<small>${s.mode==='reps'?fmt(h.at)+' flex.':'Día '+h.day}</small></figcaption></figure>`).join('');
- const shown=s.mode==='reps'?[1,2,3,4,5,6,7]:[1,2,3,4,5,6,7];
- const rows=shown.map(d=>`<tr><td>Día ${d}</td><td>${itemsOf(s,d).map(itemTxt).join(' · ')}</td></tr>`).join('')+`<tr><td>Día ${s.days}</td><td>${itemsOf(s,s.days).map(itemTxt).join(' · ')}</td></tr>`;
+ const shown=Array.from({length:Math.min(7,s.days)},(_,i)=>i+1);
+ const rows=shown.map(d=>`<tr><td>Día ${d}</td><td>${itemsOf(s,d).map(itemTxt).join(' · ')}</td></tr>`).join('')+(s.days<=7?'':`<tr><td>Día ${s.days}</td><td>${itemsOf(s,s.days).map(itemTxt).join(' · ')}</td></tr>`);
  $('pvc').style.setProperty('--sb',sbg(s));$('pv').style.setProperty('--sb',sbg(s));
  $('pvc').innerHTML=`<h3>${esc(s.name)}</h3><div class="dt">${sDates(s)} · ${txt}</div><div>${FOCUS[s.id]}.</div>
- <h4>Personajes</h4><div class="pvh">${heroes}</div>
+ ${s.heroes.length?`<h4>Personajes</h4><div class="pvh">${heroes}</div>`:'<h4>Tramo de enlace</h4><p style="margin:0;opacity:.85">Sin personajes ni música: días suaves para no perder el ritmo ni la racha.</p>'}
  <h4>Así empieza el plan</h4><table class="week">${rows}</table>
- <div class="act"><button type="button" class="s" data-listen="${s.id}">♪ Escuchar música</button><button type="button" class="p" data-enter="${s.id}">${dayIdx(s)===0?'Ver por dentro':'Entrar'}</button></div>
+ <div class="act">${s.music?`<button type="button" class="s" data-listen="${s.id}">♪ Escuchar música</button>`:'<span></span>'}<button type="button" class="p" data-enter="${s.id}">${dayIdx(s)===0?'Ver por dentro':'Entrar'}</button></div>
  <div class="act" style="grid-template-columns:1fr;margin-top:8px"><button type="button" class="s" id="pvClose">Cerrar</button></div>`;
  $('pv').classList.add('on');$('pvc').scrollTo({top:0});
 }
