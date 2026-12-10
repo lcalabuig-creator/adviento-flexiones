@@ -598,8 +598,101 @@ const Music = (() => {
     return tt - T0 + 2.4;
   }
 
+  /* ---------- CICLO 2: cinco temas nuevos (composiciones originales) ---------- */
+  const guitar = (ns, t, d, v = .05) => ns.forEach(n => { tone(F(n), t, d, { type: 'sawtooth', lp: 1700, q: 1.5, a: .005, r: .06, vol: v, detune: 7 }); tone(F(n), t, d, { type: 'sawtooth', lp: 1700, a: .005, r: .06, vol: v, detune: -7 }); });
+  const lead = (n, t, d, v = .08) => tone(F(n), t, d, { type: 'square', lp: 2600, a: .01, r: .1, vol: v, vib: .008, rev: .25 });
+  const crowd = (t, d, v = .18) => noise(t, d, { type: 'bandpass', f: 900, q: .4, vol: v, curve: .8, rev: .4 });
+  const bell = (t, v = .14) => { for (let i = 0; i < 9; i++) tone(2093 + (i % 2) * 40, t + i * .045, .06, { type: 'square', lp: 5000, vol: v * .6, decay: 1 }); };
+  const ring = (t, v = .2) => tone(1568, t, 1.2, { type: 'sine', a: .002, vol: v, decay: 1, rev: .5 });
+  const mar = (n, t, v = .12) => { tone(F(n), t, .5, { type: 'sine', a: .002, vol: v, decay: 1, rev: .35 }); tone(F(n) * 4, t, .12, { type: 'sine', a: .001, vol: v * .25, decay: 1 }); };
+  const xylo = (n, t, v = .1) => { tone(F(n), t, .3, { type: 'triangle', a: .001, vol: v, decay: 1, rev: .2 }); tone(F(n) * 3, t, .08, { type: 'sine', a: .001, vol: v * .3, decay: 1 }); };
+  const recorder = (n, t, d, v = .09) => tone(F(n), t, d, { type: 'triangle', a: .04, r: .1, vol: v, vib: .012, rev: .3 });
+  const organ = (ns, t, d, v = .07) => ns.forEach(n => { tone(F(n), t, d, { type: 'square', lp: 1400, a: .03, r: .3, vol: v, rev: .45 }); tone(F(n) * 2, t, d, { type: 'sine', a: .03, r: .3, vol: v * .7, rev: .45 }); });
+  const thunder = (t, v = .7) => { noise(t, 2.6, { type: 'lowpass', f: 180, vol: v, curve: 1.2, rev: .5 }); noise(t, .3, { type: 'lowpass', f: 900, vol: v * .5, curve: 3 }); };
+  const waves = (t, d, v = .22) => { for (let k = 0; k < d; k += 2.2) noise(t + k, 2.4, { type: 'lowpass', f: 700, vol: v, curve: .5, rev: .3 }); };
+  const seq = (arr, t0, unit, fn) => arr.reduce((x, [n, d]) => (n && fn(n, t0 + x * unit, d * unit), x + d), 0);
+
+  function rock(full) {          // Summer is Coming: rock de estadio en mi
+    const T = ctx().currentTime + .08, b = 60 / 144, e = b / 2;
+    if (full) { bell(T); bell(T + .5); bell(T + 1); crowd(T + .2, 2.5, .22); }
+    const S = T + (full ? 1.6 : 0);
+    const riff = [[['E2', 'B2', 'E3'], 1.5], [['E2', 'B2', 'E3'], .5], [['G2', 'D3', 'G3'], 1], [['A2', 'E3', 'A3'], 1]];
+    const bars = full ? 4 : 2;
+    for (let r = 0; r < bars; r++) { let x = 0; riff.forEach(([ns, d]) => { guitar(ns, S + (r * 4 + x) * b, d * b * .9); x += d; });
+      for (let k = 0; k < 4; k++) { kick(S + (r * 4 + k) * b, k % 2 ? .35 : .6); if (k % 2) snare(S + (r * 4 + k) * b, .32); for (let h = 0; h < 2; h++) noise(S + (r * 4 + k) * b + h * e, .04, { type: 'highpass', f: 8000, vol: .08, curve: 4 }); } }
+    if (full) seq([['B4', .5], ['D5', .5], ['E5', 1], ['G5', .5], ['E5', .5], ['D5', 1], ['B4', .5], ['A4', .5], ['G4', .5], ['A4', .5], ['B4', 2], ['E5', .5], ['G5', .5], ['A5', 1], ['B5', 2]], S + 8 * b, b, (n, t, d) => lead(n, t, d * .95));
+    const E2 = S + bars * 4 * b;
+    guitar(['E2', 'B2', 'E3', 'G#3'], E2, 2 * b, .06); kick(E2, .7); crash(E2, .3); crowd(E2, full ? 3 : 1.6, full ? .3 : .2);
+    return E2 - T + 2 * b + (full ? 2 : .8);
+  }
+  function heroic(full) {        // Pim Pam San Juan: fanfarria de superhéroes en do
+    const T = ctx().currentTime + .08, b = 60 / 120;
+    for (let i = 0; i < 10; i++) tom(T + i * .06, 90, .2 + i * .03);
+    const S = T + .7;
+    const fan = [['C4', .5], ['G4', .5], ['C5', 1.5], ['G4', .5], ['C5', .5], ['E5', .5], ['G5', 2]];
+    seq(fan, S, b, (n, t, d) => { trumpet(n, t, d * .9, .12); trumpet(n.replace(/\d/, m => m - 1), t, d * .9, .06); });
+    [['C3', 'G3', 'C4', 'E4'], ['F3', 'A3', 'C4', 'F4'], ['G3', 'B3', 'D4', 'G4'], ['C3', 'G3', 'C4', 'E4']].forEach((c, i) => { c.forEach(n => fiddle(n, S + i * 1.5 * b, 1.4 * b, .05)); tom(S + i * 1.5 * b, 80, .45); });
+    let E = S + 6 * b;
+    if (full) {
+      for (let i = 0; i < 18; i++) pop(E + i * .12 + Math.random() * .05, .3);
+      const fan2 = [['D4', .5], ['A4', .5], ['D5', 1.5], ['A4', .5], ['D5', .5], ['F#5', .5], ['A5', 1], ['B5', .5], ['A5', .5], ['D6', 2]];
+      seq(fan2, E + .4, b, (n, t, d) => { trumpet(n, t, d * .9, .12); trumpet(n.replace(/\d/, m => m - 1), t, d * .9, .06); });
+      [['D3', 'A3', 'D4', 'F#4'], ['G3', 'B3', 'D4', 'G4'], ['A3', 'C#4', 'E4', 'A4'], ['D3', 'A3', 'D4', 'F#4']].forEach((c, i) => { c.forEach(n => fiddle(n, E + .4 + i * 2 * b, 1.9 * b, .05)); kick(E + .4 + i * 2 * b, .5); });
+      E += .4 + 8 * b; [0, .25, .5].forEach(d => { pop(E + d, .7); kick(E + d, .6); }); crash(E, .35);
+      return E - T + 2.4;
+    }
+    crash(E - 2 * b, .25); kick(E - 2 * b, .6); return E - T + 1.2;
+  }
+  function ocean(full) {         // Olas y Abdominales: olas y marimba en sol
+    const T = ctx().currentTime + .08, b = 60 / 104;
+    waves(T, full ? 13 : 7);
+    const mel = [['G4', .5], ['B4', .5], ['D5', 1], ['E5', .5], ['D5', .5], ['B4', 1], ['A4', .5], ['B4', .5], ['G4', 2]];
+    const bass = ['G2', 'E2', 'C3', 'D3'];
+    const S = T + .6, reps = full ? 2 : 1;
+    for (let r = 0; r < reps; r++) {
+      seq(mel, S + r * 8 * b, b, (n, t) => mar(r ? n.replace(/\d/, m => +m + 1) : n, t, .13));
+      bass.forEach((n, i) => { tone(F(n), S + (r * 8 + i * 2) * b, 1.8 * b, { type: 'sine', a: .05, r: .3, vol: .2, rev: .2 }); for (let k = 0; k < 4; k++) noise(S + (r * 8 + i * 2) * b + k * b / 2, .05, { type: 'highpass', f: 6000, vol: .06, curve: 4 }); });
+    }
+    let E = S + reps * 8 * b;
+    if (full) { tone(220, T + 1.2, 1.8, { type: 'sawtooth', lp: 700, a: .2, r: .4, vol: .1, vib: .01, rev: .5 }); [0, .4, .8].forEach(d => tone(2400, E - 4 * b + d, .25, { type: 'sine', slide: 1500, vol: .06, rev: .4 })); }
+    ['G4', 'B4', 'D5', 'G5'].forEach((n, k) => mar(n, E + k * .08, .12)); chime('G6', E + .3);
+    return E - T + 2;
+  }
+  function school(full) {        // Vuelta al Cole: timbre, xilófono y flauta dulce en do
+    const T = ctx().currentTime + .08, b = 60 / 132;
+    bell(T, .22); bell(T + .45, .22);
+    const S = T + 1;
+    const mel = [['C5', .5], ['E5', .5], ['G5', .5], ['E5', .5], ['F5', .5], ['D5', .5], ['B4', 1], ['C5', .5], ['D5', .5], ['E5', .5], ['C5', .5], ['G4', 2]];
+    seq(mel, S, b, (n, t) => xylo(n, t, .3));
+    for (let k = 0; k < 8; k++) { noise(S + k * b, .05, { type: 'highpass', f: 2500, vol: k % 2 ? .2 : .08, curve: 3 }); tone(F(k % 4 < 2 ? 'C3' : 'G2'), S + k * b, b * .4, { type: 'triangle', vol: .32, decay: 1 }); }
+    let E = S + 8 * b;
+    if (full) {
+      seq([['E5', 1], ['G5', 1], ['C6', 1.5], ['B5', .5], ['A5', 1], ['G5', 1], ['E5', 2], ['F5', 1], ['A5', 1], ['G5', 1], ['E5', 1], ['C5', 3]], E, b, (n, t, d) => recorder(n, t, d * .92, .2));
+      [['C3', 'E4', 'G4'], ['A2', 'E4', 'A4'], ['F2', 'F4', 'A4'], ['G2', 'D4', 'G4'], ['C3', 'E4', 'G4'], ['C3', 'E4', 'G4']].forEach((c, i) => c.forEach(n => tone(F(n), E + i * 2.5 * b, 2.3 * b, { type: 'triangle', a: .05, r: .3, vol: .12, rev: .3 })));
+      E += 15 * b; [['C4', 'E4', 'G4', 'C5']].forEach(c => { c.forEach(n => trumpet(n, E, 1.2, .07)); }); crash(E, .25); for (let i = 0; i < 10; i++) noise(E + .2 + i * .09, .04, { type: 'highpass', f: 2500, vol: .18, curve: 3 });
+      return E - T + 2;
+    }
+    ['C5', 'E5', 'G5', 'C6'].forEach((n, k) => xylo(n, E + k * .07, .3)); return E - T + 1.4;
+  }
+  function spooky(full) {        // Halloween de Hierro: órgano, trueno y theremín en re menor
+    const T = ctx().currentTime + .08, b = 60 / 84;
+    thunder(T, .6);
+    const S = T + 1;
+    organ(['D3', 'F3', 'A3', 'D4'], S, 2 * b); organ(['C#3', 'E3', 'A3', 'C#4'], S + 2 * b, 2 * b);
+    tone(F('A4'), S + .2, 3.5 * b, { type: 'sine', slide: F('D5'), a: .3, r: .6, vol: .09, vib: .03, rev: .6 });
+    let E = S + 4 * b;
+    if (full) {
+      seq([['A5', .25], ['G5', .25], ['A5', 2], ['G5', .25], ['F5', .25], ['E5', .25], ['D5', .25], ['C#5', 1], ['D5', 2]], E, b, (n, t, d) => organ([n, n.replace(/\d/, m => m - 1)], t, d * .95, .05));
+      organ(['D2', 'A2', 'D3'], E, 4 * b, .05); thunder(E + 4.2 * b, .7);
+      seq([['D4', 1], ['F4', 1], ['A4', 1], ['Bb4', 1], ['A4', 2], ['C#4', 2]], E + 6 * b, b * .8, (n, t, d) => tone(F(n), t, d * .95, { type: 'sine', a: .1, r: .3, vol: .09, vib: .035, rev: .6 }));
+      E += 6 * b + 8 * b * .8; organ(['D3', 'F3', 'A3', 'D4', 'F4'], E, 3, .055); thunder(E + .2, .75);
+      return E - T + 3.4;
+    }
+    organ(['D3', 'F3', 'A3', 'D4'], E, 1.6 * b); return E - T + 2;
+  }
+
   function stop() { live.forEach(g => { try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .05); } catch (e) {} }); live = []; }
-  return { viking, valentine, pasodoble, stop, unlock: ctx };
+  return { viking, valentine, pasodoble, rock, heroic, ocean, school, spooky, stop, unlock: ctx };
 })();
 
 {
@@ -659,7 +752,7 @@ const SEASONS = [
    plan(d) { if (d % 7 === 0) return [{ t: 'Prueba semanal: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }];
      return [{ t: 'Flexiones', n: 30, u: 'reps', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }, { t: 'Plancha', n: 60, u: 'seg' }]; } },
  { id: 'summer', repeat: true, heroBy: 'reps', chip: 'Summer', name: 'Summer is Coming', h1: ['SUMMER', 'IS COMING'], start: [2027, 3, 19], days: 24, mode: 'multi',
-   key: 'summer-2027', sub: '19 abr – 12 may · las 1.000 del Adviento con nivel', month: 'de abril', ambient: 'petals', music: null,
+   key: 'summer-2027', sub: '19 abr – 12 may · las 1.000 del Adviento con nivel', month: 'de abril', ambient: 'petals', music: 'rock',
    theme: { bg: '#0b2a33', bg2: '#103a46', glow: '#1f6a7a', acc: '#ff8a1a', acc2: '#ffc14a', door: '#134552', mut: '#a8d0d8', gold: '#ffe08a' },
    plan(d) { return [{ t: 'Flexiones', n: REPS0[d - 1], u: 'reps', push: 1 }]; } },
  { id: 'chiringuito', bridge: true, chip: 'Chiringuito', name: 'Operación Chiringuito', h1: ['OPERACIÓN', 'CHIRINGUITO'], start: [2027, 4, 13], days: 19, mode: 'multi', heroes: [],
@@ -668,7 +761,7 @@ const SEASONS = [
    plan(d) { if (d % 7 === 0) return [{ t: 'Prueba semanal: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Abdominales', n: 20, u: 'reps' }];
      return [{ t: 'Flexiones', n: 25, u: 'reps', push: 1 }, { t: 'Abdominales', n: 20, u: 'reps' }, { t: 'Plancha', n: 45, u: 'seg' }]; } },
  { id: 'sanjuan', repeat: true, chip: 'San Juan', name: 'Pim Pam San Juan', h1: ['PIM PAM', 'SAN JUAN'], start: [2027, 5, 1], days: 23, mode: 'multi',
-   key: 'sanjuan-2027', sub: '1 – 23 de junio · cardio y piernas hasta la Nit de Sant Joan', month: 'de junio', ambient: 'embers', music: null,
+   key: 'sanjuan-2027', sub: '1 – 23 de junio · cardio y piernas hasta la Nit de Sant Joan', month: 'de junio', ambient: 'embers', music: 'heroic',
    theme: { bg: '#1d0f2e', bg2: '#2b1645', glow: '#6a2a6e', acc: '#ff5a2a', acc2: '#ffb04a', door: '#35204f', mut: '#d8b8e0', gold: '#ffd166' },
    plan(d) { if (d === 23) return [{ t: 'Nit de Sant Joan: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Burpees', n: 30, u: 'reps' }, { t: 'Sentadillas con salto', n: 40, u: 'reps' }];
      if (d % 6 === 0) return [{ t: 'Flexiones', n: 20, u: 'reps', push: 1 }, { t: 'Estiramientos', n: 5, u: 'min' }];
@@ -678,7 +771,7 @@ const SEASONS = [
    theme: { bg: '#241426', bg2: '#341c38', glow: '#5a3060', acc: '#c86aa8', acc2: '#f0a8d8', door: '#3e2242', mut: '#dcc0d8', gold: '#ffe08a' },
    plan() { return [{ t: 'Flexiones', n: 20, u: 'reps', push: 1 }, { t: 'Movilidad', n: 5, u: 'min' }]; } },
  { id: 'olas', repeat: true, chip: 'Olas', name: 'Olas y Abdominales', h1: ['OLAS Y', 'ABDOMINALES'], start: [2027, 6, 1], days: 31, mode: 'multi',
-   key: 'olas-2027', sub: '1 – 31 de julio · abdomen y flexiones', month: 'de julio', ambient: 'snow', music: null,
+   key: 'olas-2027', sub: '1 – 31 de julio · abdomen y flexiones', month: 'de julio', ambient: 'snow', music: 'ocean',
    theme: { bg: '#062538', bg2: '#0a3550', glow: '#13607e', acc: '#1fb5c8', acc2: '#7ee8f0', door: '#0d3d58', mut: '#a6d6e4', gold: '#ffe08a' },
    plan(d) { if (d === 31) return [{ t: 'Gran ola: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Plancha', n: 180, u: 'seg' }];
      const it = [{ t: 'Flexiones', n: 14 + Math.round((d - 1) * 26 / 29), u: 'reps', push: 1 }, { t: 'Plancha', n: 30 + (d - 1) * 5, u: 'seg' }];
@@ -688,12 +781,12 @@ const SEASONS = [
    theme: { bg: '#0a2a24', bg2: '#0f3a32', glow: '#1f6a58', acc: '#20b090', acc2: '#7ee0c8', door: '#124438', mut: '#a8d8cc', gold: '#ffe08a' },
    plan() { return [{ t: 'Flexiones', n: 30, u: 'reps', push: 1 }, { t: 'Sentadillas', n: 30, u: 'reps' }]; } },
  { id: 'cole', repeat: true, chip: 'Cole', name: 'Vuelta al Cole', h1: ['VUELTA', 'AL COLE'], start: [2027, 8, 1], days: 30, mode: 'multi',
-   key: 'cole-2027', sub: '1 – 30 de septiembre · cuerpo entero', month: 'de septiembre', ambient: 'petals', music: null,
+   key: 'cole-2027', sub: '1 – 30 de septiembre · cuerpo entero', month: 'de septiembre', ambient: 'petals', music: 'school',
    theme: { bg: '#1a1f2e', bg2: '#242b40', glow: '#3a4a7a', acc: '#f2c12e', acc2: '#ffe27a', door: '#2a3352', mut: '#c0c8e0', gold: '#ffe08a' },
    plan(d) { if (d === 1 || d === 30) return [{ t: (d === 1 ? 'Prueba inicial' : 'Examen final') + ': máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Sentadillas', n: 50, u: 'reps' }, { t: 'Plancha', n: 60, u: 'seg' }];
      return [{ t: 'Flexiones', n: Math.round(20 + (d - 2) * 30 / 27), u: 'reps', push: 1 }, { t: 'Sentadillas', n: r5(30 + (d - 2) * 50 / 27), u: 'reps' }, { t: 'Plancha', n: r5(30 + (d - 2) * 60 / 27), u: 'seg' }]; } },
  { id: 'halloween', repeat: true, chip: 'Halloween', name: 'Halloween de Hierro', h1: ['HALLOWEEN', 'DE HIERRO'], start: [2027, 9, 1], days: 31, mode: 'multi',
-   key: 'halloween-2027', sub: '1 – 31 de octubre · piernas de monstruo', month: 'de octubre', ambient: 'embers', music: null,
+   key: 'halloween-2027', sub: '1 – 31 de octubre · piernas de monstruo', month: 'de octubre', ambient: 'embers', music: 'spooky',
    theme: { bg: '#160d1e', bg2: '#22132e', glow: '#4a2a5a', acc: '#ff7a1a', acc2: '#ffb05a', door: '#2a1838', mut: '#cbb0d8', gold: '#ffd166' },
    plan(d) { if (d === 31) return [{ t: 'Noche de Halloween: máximo de flexiones seguidas', u: 'max', push: 1 }, { t: 'Sentadillas', n: 150, u: 'reps' }];
      return SID('invernal').plan(d); } },
@@ -1064,7 +1157,7 @@ function stopMusic(){if(mus&&ac){try{mus.gain.setTargetAtTime(0,ac.currentTime,.
 /* ===================== HÉROES ===================== */
 const pop=$('pop');
 const RAYS=(()=>{const p=[];for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=i%2?58:98;p.push((100+Math.cos(a)*r).toFixed(1)+','+(100+Math.sin(a)*r).toFixed(1))}return p.join(' ')})();
-const S2READY=new Set([]);
+const S2READY=new Set(["novato", "mascaron", "huracana", "sumo", "doctorllave", "tsunami", "socorrista", "piledriver", "clavicula", "bestia", "rayo", "paella", "campeon", "chispa", "bengala", "sirena", "petardo", "brasa", "traca", "vigia", "guardiana", "triton", "sirenita", "anfitrite", "jason", "ulises", "kraken", "ballena", "poseidon", "delegado", "bibliotecaria", "profemates", "conserje", "jefaestudios", "informatico", "directora", "equipo", "calabaza", "fantasma", "bruja", "momia", "lobo", "criatura", "dracula", "compana"]);
 const pend=h=>h.set==='s2'&&!S2READY.has(h.img);
 const thumb=(s,h)=>h.set==='adv'?`heroes/${h.img}.jpg`:`heroes/${h.set||'s'}/${h.img}.webp`;
 const cutSrc=(s,h)=>h.set==='adv'?`heroes/cut/${h.img}.webp`:`heroes/${h.set||'s'}/${h.img}.webp`;
@@ -1096,7 +1189,7 @@ function showHero(i,sound,fresh){
  pop.querySelector('.kick').textContent=fresh?(isGold(s)?'¡HÉROE DORADO DESBLOQUEADO!':'¡NUEVO HÉROE DESBLOQUEADO!'):(isGold(s)?'MIEMBRO DORADO DEL EQUIPO':'MIEMBRO DEL EQUIPO');
  $('popArt').innerHTML=stageHTML(s,h);$('popName').textContent=h.name;$('popQuote').textContent=h.quote;
  $('popAt').textContent=byReps(s)?fmt(heroNeed(h))+' flexiones conseguidas':needTxt(s,h);
- const musName={xmas:'Jingle Bells',viking:'Tema vikingo',valentine:'Vals de San Valentín',pasodoble:'Pasodoble fallero'}[s.music];
+ const musName={xmas:'Jingle Bells',viking:'Tema vikingo',valentine:'Vals de San Valentín',pasodoble:'Pasodoble fallero',rock:'Rock de estadio',heroic:'Fanfarria de superhéroes',ocean:'Olas y marimba',school:'Timbre y recreo',spooky:'Órgano del terror'}[s.music];
  $('popMusic').textContent='🎵 Sonando: '+musName;$('popMusic').classList.toggle('on',!!sound&&!!s.music);
  pop.classList.add('on');
  const st=pop.querySelector('.stage');requestAnimationFrame(()=>{st.classList.add('play');if(h.anim==='final')finale(s)});
