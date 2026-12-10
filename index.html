@@ -259,6 +259,14 @@ body{overflow:hidden}
 .hopt{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:#ffffff10;border-radius:14px;padding:12px 14px;margin:6px 0 22px;font-size:14px;color:#cbbba6}
 .hopt input{width:22px;height:22px;margin:2px 0 0;accent-color:#ffb347}
 .hopt b{color:#fff;display:block;font-size:15px}
+
+.qs{flex:none;width:58px;height:80px;align-self:flex-end;display:grid;place-content:center;border-radius:12px;border:2px dashed #ffffff55;font:400 34px Bangers,Anton,sans-serif;color:#ffffffaa;background:#00000022}
+.qp{display:grid;place-content:center;height:84px;font:400 46px Bangers,Anton,sans-serif;color:#ffffffcc;border:2px dashed #ffffff55;border-radius:10px;background:#00000026}
+.hero.hid .hi{background:#0b0b0b40}
+.hero.hid .hi::after{content:"?";position:absolute;inset:0;display:grid;place-content:center;font:400 56px Bangers,Anton,sans-serif;color:var(--gold);text-shadow:3px 3px 0 #000}
+.hero.peek img{filter:none;transform:none;opacity:.9}
+.hero.peek .hi::after{content:"🔒";position:absolute;right:6px;top:6px;inset:auto 6px auto auto;font-size:18px;text-shadow:none;display:block}
+.qt{display:grid;place-content:center;width:100%;height:100%;font:400 36px Bangers,Anton,sans-serif;color:#ffe14d;background:#222;text-shadow:2px 2px 0 #000}
 </style>
 </head>
 <body>
@@ -894,6 +902,8 @@ function finale(s){
  const el=$('count'),t0=performance.now(),target=s.mode==='reps'?1000:s.days;
  (function up(t){const p=Math.min(1,(t-t0)/1600),v=Math.round(target*(1-Math.pow(1-p,3)));el.textContent=v.toLocaleString('es-ES',{useGrouping:'always'});if(p<1&&id===skyRun)requestAnimationFrame(up)})(t0);
 }
+const secret=(s,i)=>i>0&&heroMetric(s)<heroNeed(s.heroes[i]);
+const QBOX='<span class="qq">?</span>';
 const needTxt=(s,h)=>s.mode==='reps'?fmt(h.at)+' flexiones':h.day+(h.day===1?' día completado':' días completados');
 function showHero(i,sound,fresh){
  const s=S,h=s.heroes[i];
@@ -918,8 +928,9 @@ function checkHeroes(celebrateNow){
 function renderHeroes(){
  const s=S,m=heroMetric(s);
  if(!s.heroes.length){$('heroes').innerHTML='';$('heroLegend').textContent='En los tramos de enlace no hay personajes. Vuelve a la portada (⌂) para ver los de cada temporada.';return}
- $('heroes').innerHTML=s.heroes.map((h,i)=>{const ok=m>=heroNeed(h);
-  return `<button class="hero ${ok?'':'locked'} ${s.mode==='reps'?'':'cb'}" data-h="${i}" ${ok?'':'aria-disabled="true"'} style="--hb:${h.bg}"><span class="hi"><img src="${thumb(s,h)}" alt="${esc(h.name)}" loading="lazy" decoding="async"></span><span class="hn">${ok?esc(h.name):'???'}</span><span class="ha">${s.mode==='reps'?fmt(h.at)+' flexiones':'Día '+h.day}</span></button>`}).join('');
+ $('heroes').innerHTML=s.heroes.map((h,i)=>{const ok=m>=heroNeed(h),hid=secret(s,i);
+  if(hid)return `<button class="hero locked hid" data-h="${i}" aria-disabled="true"><span class="hi"></span><span class="hn">???</span><span class="ha">${s.mode==='reps'?fmt(h.at)+' flexiones':'Día '+h.day}</span></button>`;
+  return `<button class="hero ${ok?'':'locked peek'} ${s.mode==='reps'?'':'cb'}" data-h="${i}" ${ok?'':'aria-disabled="true"'} style="--hb:${h.bg}"><span class="hi"><img src="${thumb(s,h)}" alt="${esc(h.name)}" loading="lazy" decoding="async"></span><span class="hn">${esc(h.name)}</span><span class="ha">${s.mode==='reps'?fmt(h.at)+' flexiones':'Día '+h.day}</span></button>`}).join('');
  $('heroLegend').textContent=s.mode==='reps'?'13 héroes por reclutar, uno cada dos días si no fallas. El último, a las 1.000. Toca uno desbloqueado para volver a ver su animación.'
   :`${s.heroes.length} héroes: cada uno llega al completar el número de días que indica. Toca uno desbloqueado para volver a verlo con su música.`;
 }
@@ -936,7 +947,8 @@ function renderTeaser(){
  const s=S,m=heroMetric(s),hs=s.heroes,got=hs.filter(h=>m>=heroNeed(h)).length,nx=hs.find(h=>m<heroNeed(h)),lastGot=[...hs].reverse().find(h=>m>=heroNeed(h));
  $('tabCount').textContent=got+'/'+hs.length;
  const show=nx||lastGot,unit=s.mode==='reps'?'flexiones':'días';
- $('teaser').innerHTML=`<span class="tf ${nx?'lk':''} ${s.mode==='reps'?'':'cb'}"><img src="${thumb(s,show)}" alt=""></span><span><b>TUS HÉROES · ${got}/${hs.length}</b><small>${nx?'Próximo héroe en '+fmt(heroNeed(nx)-m)+' '+(heroNeed(nx)-m===1?unit.replace(/s$/,''):unit):'¡Equipo completo!'}</small></span><span class="ar">›</span>`;
+ const showSecret=nx&&secret(s,hs.indexOf(nx));
+ $('teaser').innerHTML=`<span class="tf ${nx&&!showSecret?'lk':''} ${s.mode==='reps'?'':'cb'}">${showSecret?'<span class="qt">?</span>':`<img src="${thumb(s,show)}" alt="">`}</span><span><b>TUS HÉROES · ${got}/${hs.length}</b><small>${nx?'Próximo héroe en '+fmt(heroNeed(nx)-m)+' '+(heroNeed(nx)-m===1?unit.replace(/s$/,''):unit):'¡Equipo completo!'}</small></span><span class="ar">›</span>`;
  const from=lastGot?heroNeed(lastGot):0;
  $('heroSub').textContent=`${s.name} · ${got} de ${hs.length} reclutados`;
  $('next').innerHTML=nx?`Próximo héroe a ${s.mode==='reps'?'las':'los'} <b>${fmt(heroNeed(nx))}</b> ${unit} · te faltan <b>${fmt(heroNeed(nx)-m)}</b><div class="bar"><i style="width:${Math.round((m-from)/(heroNeed(nx)-from)*100)}%"></i></div>`:'<b>¡Has reclutado a todo el equipo!</b>';
@@ -973,7 +985,7 @@ function renderIntro(){
  const cur=byDate();$('inGo').textContent=`Entrar · ${cur.name} →`;
  $('inCards').innerHTML=SEASONS.map(s=>{const [k,txt]=sStatus(s),m=heroMetric(s),pct=Math.round(progress(s)*100);
   if(s.bridge)return `<article class="scard br" style="--sb:${sbg(s)}"><div class="top"><div><h3><span class="lnk">↔ ENLACE</span>${esc(s.name)}</h3><div class="dt">${sDates(s)}</div><div class="foc">${FOCUS[s.id]}</div></div><span class="badge ${k}">${txt}</span></div>${k!=='soon'?`<div class="pb" style="margin-top:10px"><i style="width:${pct}%"></i></div>`:''}<div class="act"><button type="button" class="p" data-enter="${s.id}">${k==='soon'?'Ver por dentro':'Entrar'}</button><button type="button" class="s" data-prev="${s.id}">Avance</button></div></article>`;
-  const strip=s.heroes.map(h=>`<img src="${s.mode==='reps'?'heroes/cut/'+h.img+'.webp':'heroes/s/'+h.img+'.webp'}" alt="" loading="lazy" class="${m>=heroNeed(h)?'':'lk'}">`).join('');
+  const strip=s.heroes.map((h,i)=>secret(s,i)?'<span class="qs">?</span>':`<img src="${s.mode==='reps'?'heroes/cut/'+h.img+'.webp':'heroes/s/'+h.img+'.webp'}" alt="" loading="lazy">`).join('');
   return `<article class="scard" style="--sb:${sbg(s)}"><div class="top"><div><h3>${esc(s.name)}</h3><div class="dt">${sDates(s)}</div><div class="foc">${FOCUS[s.id]}</div></div><span class="badge ${k}">${txt}</span></div>
   <div class="strip">${strip}</div>${k!=='soon'?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}
   <div class="act"><button type="button" class="p" data-enter="${s.id}">${k==='soon'?'Ver por dentro':'Entrar'}</button><button type="button" class="s" data-prev="${s.id}">Avance</button></div></article>`}).join('');
@@ -984,7 +996,7 @@ function enterSeason(id){const f=SEASONS.find(x=>x.id===id);if(f){S=f;try{sessio
 const itemTxt=x=>x.u==='max'?esc(x.t):`${unitTxt(x)} ${esc(x.t.toLowerCase())}`;
 function openPreview(id){
  const s=SEASONS.find(x=>x.id===id);if(!s)return;const [,txt]=sStatus(s);
- const heroes=s.heroes.map(h=>`<figure><img src="${s.mode==='reps'?'heroes/cut/'+h.img+'.webp':'heroes/s/'+h.img+'.webp'}" alt=""><figcaption>${esc(h.name)}<small>${s.mode==='reps'?fmt(h.at)+' flex.':'Día '+h.day}</small></figcaption></figure>`).join('');
+ const heroes=s.heroes.map((h,i)=>secret(s,i)?`<figure><span class="qp">?</span><figcaption>???<small>${s.mode==='reps'?fmt(h.at)+' flex.':'Día '+h.day}</small></figcaption></figure>`:`<figure><img src="${s.mode==='reps'?'heroes/cut/'+h.img+'.webp':'heroes/s/'+h.img+'.webp'}" alt=""><figcaption>${esc(h.name)}<small>${s.mode==='reps'?fmt(h.at)+' flex.':'Día '+h.day}</small></figcaption></figure>`).join('');
  const shown=Array.from({length:Math.min(7,s.days)},(_,i)=>i+1);
  const rows=shown.map(d=>`<tr><td>Día ${d}</td><td>${itemsOf(s,d).map(itemTxt).join(' · ')}</td></tr>`).join('')+(s.days<=7?'':`<tr><td>Día ${s.days}</td><td>${itemsOf(s,s.days).map(itemTxt).join(' · ')}</td></tr>`);
  $('pvc').style.setProperty('--sb',sbg(s));$('pv').style.setProperty('--sb',sbg(s));
